@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import DestinationLink from "./DestinationLink";
 
 export default function Footer() {
@@ -11,7 +12,7 @@ export default function Footer() {
         </div>
         <div>
           <h4>Explore</h4>
-          <a href="#about">About Us</a><a href="#services">Services</a><a href="#destinations">Destinations</a><a href="#study">Study in Germany</a>
+          <Link href="/about">About Us</Link><Link href="/#services">Services</Link><Link href="/#destinations">Destinations</Link><Link href="/#study">Study in Germany</Link>
         </div>
         <div>
           <h4>Destinations</h4>
@@ -21,7 +22,7 @@ export default function Footer() {
         </div>
         <div>
           <h4>Get in touch</h4>
-          <a href="#contact">Free Consultation</a><a href="#employers">For Employers</a><a href="#faq">FAQ</a>
+          <Link href="/#contact">Free Consultation</Link><Link href="/#employers">For Employers</Link><Link href="/#faq">FAQ</Link>
         </div>
       </div>
       <div className="container footer-bottom">

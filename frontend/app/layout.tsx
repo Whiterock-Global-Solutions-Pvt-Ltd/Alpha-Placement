@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
 import IconSprite from "@/components/IconSprite";
+import ScrollToTop from "@/components/ScrollToTop";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -26,9 +27,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${openSans.variable}`} data-scroll-behavior="smooth">
       <body>
         <IconSprite />
+        <ScrollToTop />
         {children}
       </body>
     </html>
