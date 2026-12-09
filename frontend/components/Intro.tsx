@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import DestinationLink from "./DestinationLink";
 import { ALPHA_PATH, LOOP_PATH } from "./alphaPaths";
 
@@ -16,6 +17,9 @@ const PENS = [
 ];
 
 export function Hero() {
+  // SVG <image> files are found late by the browser; preloading starts them with the page.
+  preload("/assets/images/photos/hero-students.jpg", { as: "image", fetchPriority: "high" });
+  preload("/assets/images/alpha/alpha-colour.webp", { as: "image", fetchPriority: "high" });
   return (
     <section className="alpha-hero">
       <div className="container alpha-grid">
