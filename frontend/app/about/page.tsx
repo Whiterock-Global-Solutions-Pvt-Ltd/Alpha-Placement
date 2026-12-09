@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
-import { AboutHero, About, Values, BrandPromise, WhoWeHelp, Commitment, AboutCta } from "@/components/About";
+import { AboutHero, About, Offices, Values, BrandPromise, WhoWeHelp, Commitment, AboutCta } from "@/components/About";
 import Footer from "@/components/Footer";
 import RevealOnScroll from "@/components/RevealOnScroll";
 
@@ -17,6 +17,7 @@ export default function AboutPage() {
       <main>
         <AboutHero />
         <About />
+        <Offices />
         <WhoWeHelp />
         <Values />
         <BrandPromise />

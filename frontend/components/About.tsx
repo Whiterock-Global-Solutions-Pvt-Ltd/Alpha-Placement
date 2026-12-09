@@ -25,7 +25,8 @@ export function AboutHero() {
             Connecting people with global opportunities through <span className="grad">honest advice.</span>
           </h1>
           <p className="lead hero-in" style={delay(0.35)}>
-            An international visa consultancy and placement service based in Colombo, Sri Lanka, helping students,
+            An international visa consultancy and placement service with its main office in the United Kingdom and
+            corporate offices in Sri Lanka and India, helping students,
             professionals and families build their future in Germany, Ireland and the Netherlands.
           </p>
         </div>
@@ -71,7 +72,7 @@ export function About() {
           </div>
           <div className="about-photo" data-reveal style={delay(0.15)}>
             <Image src={`${PHOTOS}/insight-1.jpg`} alt="Consultant giving personalised advice" fill sizes="(max-width: 900px) 90vw, 560px" />
-            <span className="about-photo-tag"><Icon name="pin" />Colombo, Sri Lanka</span>
+            <span className="about-photo-tag"><Icon name="pin" />UK · Sri Lanka · India</span>
           </div>
         </div>
         <div className="vm-cards">
@@ -123,6 +124,38 @@ export function BrandPromise() {
             meaningful partnerships and professional support.
           </p>
         </blockquote>
+      </div>
+    </section>
+  );
+}
+
+const OFFICES = [
+  { country: "United Kingdom", role: "Main Office", text: "Our head office and the centre of our international operations." },
+  { country: "Sri Lanka", role: "Corporate Office", text: "Supporting students, professionals and families in Sri Lanka." },
+  { country: "India", role: "Corporate Office", text: "Supporting students, professionals and families in India." },
+];
+
+export function Offices() {
+  return (
+    <section className="section section-tint" id="offices">
+      <div className="container">
+        <div className="section-head" data-reveal>
+          <p className="eyebrow">Our Offices</p>
+          <h2>A global team, close to you</h2>
+          <p className="section-sub">
+            Our main office is in the United Kingdom, with corporate offices in Sri Lanka and India.
+          </p>
+        </div>
+        <div className="office-grid">
+          {OFFICES.map((o, i) => (
+            <article className={`office${i === 0 ? " office-main" : ""}`} key={o.country} data-reveal style={delay(i * 0.12)}>
+              <span className="office-icon"><Icon name="pin" /></span>
+              <span className="office-role">{o.role}</span>
+              <h3>{o.country}</h3>
+              <p>{o.text}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -192,7 +225,7 @@ export function Commitment() {
         <div>
           <div data-reveal>
             <p className="eyebrow">Where We Work</p>
-            <h2>Three European destinations, guided from Colombo.</h2>
+            <h2>Three European destinations, one trusted team.</h2>
             <p>
               We focus on the countries we know well, so our advice stays accurate and up to date. We verify current
               immigration rules, salary thresholds and embassy checklists before every application.

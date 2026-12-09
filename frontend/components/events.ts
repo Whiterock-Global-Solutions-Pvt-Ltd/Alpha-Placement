@@ -30,3 +30,18 @@ export function onEnquire(cb: (jobLabel: string) => void) {
   window.addEventListener(ENQUIRE, handler);
   return () => window.removeEventListener(ENQUIRE, handler);
 }
+
+export type Audience = "employee" | "employer";
+const CHOOSE_AUDIENCE = "ap:choose-audience";
+
+/** Switch the contact form to the employee or employer version and scroll to it. */
+export function chooseAudience(who: Audience) {
+  window.dispatchEvent(new CustomEvent<Audience>(CHOOSE_AUDIENCE, { detail: who }));
+  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+}
+
+export function onChooseAudience(cb: (who: Audience) => void) {
+  const handler = (e: Event) => cb((e as CustomEvent<Audience>).detail);
+  window.addEventListener(CHOOSE_AUDIENCE, handler);
+  return () => window.removeEventListener(CHOOSE_AUDIENCE, handler);
+}

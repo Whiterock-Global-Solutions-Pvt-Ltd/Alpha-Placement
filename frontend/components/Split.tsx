@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Icon from "./Icon";
+import { AudienceButton } from "./Contact";
 
 /* Split sections: icon list on one side, photo bento with a stat card on the other.
    Photos live in public/assets/images/photos (free Unsplash photos). */
@@ -52,7 +53,7 @@ export function Employers() {
             <li><Icon name="shield" /><span>Ethical, compliant recruitment: verified qualifications, honest job terms and no hidden fees for candidates</span></li>
             <li><Icon name="clip" /><span>Support with recognition, language planning and visa documentation so candidates arrive ready to work</span></li>
           </ul>
-          <a href="#contact" className="btn btn-square">Partner With Us</a>
+          <AudienceButton who="employer" className="btn btn-square">Partner With Us</AudienceButton>
         </div>
         <div className="bento bento-employer">
           <div className="photo photo-sm art-warm">

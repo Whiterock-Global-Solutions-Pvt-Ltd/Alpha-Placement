@@ -20,7 +20,7 @@ export function Hero() {
     <section className="alpha-hero">
       <div className="container alpha-grid">
         <div className="alpha-text">
-          <p className="alpha-kicker"><span>α</span> Alpha Placement · Colombo, Sri Lanka</p>
+          <p className="alpha-kicker"><span>α</span> Alpha Placement · UK · Sri Lanka · India</p>
           <h1>
             Your path abroad, guided by experts <span className="grad">you can trust.</span>
           </h1>
