@@ -12,7 +12,7 @@ export default function Footer() {
         </div>
         <div>
           <h4>Explore</h4>
-          <Link href="/about">About Us</Link><Link href="/#services">Services</Link><Link href="/#destinations">Destinations</Link><Link href="/#study">Study in Germany</Link>
+          <Link href="/about">About Us</Link><Link href="/services">Services</Link><Link href="/#destinations">Destinations</Link><Link href="/#study">Study in Germany</Link>
         </div>
         <div>
           <h4>Destinations</h4>

@@ -153,7 +153,7 @@ export function Values() {
 const AUDIENCES: { icon: IconName; img: string; alt: string; title: string; text: string; href: string; cta: string }[] = [
   { icon: "cap", img: "insight-2.jpg", alt: "Students looking at a laptop together", title: "Students", text: "Honest eligibility checks, university and programme matching, and step-by-step help with your study visa.", href: "/#study", cta: "Study in Germany" },
   { icon: "brief", img: "employer-person.jpg", alt: "Skilled worker in safety gear", title: "Professionals", text: "Guidance on skilled work routes, qualification recognition and genuine job opportunities abroad.", href: "/#jobs", cta: "Browse jobs" },
-  { icon: "users", img: "students-group.jpg", alt: "Two people planning together at a laptop", title: "Families", text: "Realistic advice when a move abroad affects the whole family: visa guidance, documents and pre-departure support.", href: "/#services", cta: "Our services" },
+  { icon: "users", img: "students-group.jpg", alt: "Two people planning together at a laptop", title: "Families", text: "Realistic advice when a move abroad affects the whole family: visa guidance, documents and pre-departure support.", href: "/services", cta: "Our services" },
   { icon: "shield", img: "employer-team.jpg", alt: "Employer shaking hands with a candidate", title: "Employers", text: "Screened, qualified candidates from Sri Lanka and South India, recruited ethically and compliantly.", href: "/#employers", cta: "Hire with us" },
 ];
 

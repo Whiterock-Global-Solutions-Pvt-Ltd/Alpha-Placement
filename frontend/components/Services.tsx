@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Icon, { type IconName } from "./Icon";
 
 /* Floating service chips around the logo on arcs */
@@ -39,6 +40,9 @@ export default function Services() {
               </li>
             ))}
           </ul>
+        </div>
+        <div className="services-more">
+          <Link href="/services" className="btn btn-primary">Explore All Services</Link>
         </div>
       </div>
     </section>
