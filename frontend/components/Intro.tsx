@@ -18,7 +18,6 @@ const PENS = [
 export function Hero() {
   return (
     <section className="alpha-hero">
-      <span className="alpha-watermark" aria-hidden="true">α</span>
       <div className="container alpha-grid">
         <div className="alpha-text">
           <p className="alpha-kicker"><span>α</span> Alpha Placement · Colombo, Sri Lanka</p>
@@ -41,7 +40,7 @@ export function Hero() {
         </div>
 
         <div className="alpha-art">
-          <svg className="alpha-svg" viewBox="0 0 1460 1080" role="img" aria-label="Smiling team in a meeting, framed by the Alpha Placement α">
+          <svg className="alpha-svg" viewBox="0 0 1460 1080" role="img" aria-label="Smiling university students, framed by the Alpha Placement α">
             <defs>
               <clipPath id="alpha-loop-clip"><path d={LOOP_PATH} /></clipPath>
               <clipPath id="alpha-shape-clip"><path d={ALPHA_PATH} /></clipPath>
@@ -54,16 +53,18 @@ export function Hero() {
 
             <g className="alpha-photo" clipPath="url(#alpha-loop-clip)">
               <rect width="1460" height="1080" fill="#dcebfa" />
-              <image href="/assets/images/photos/hero-team.jpg" width="1460" height="1080" preserveAspectRatio="xMinYMid slice" />
+              <image href="/assets/images/photos/hero-students.jpg" x="240" y="170" width="600" height="750" preserveAspectRatio="xMidYMid slice" />
             </g>
 
             <g className="alpha-letter" mask="url(#alpha-pen-mask)">
               <image href="/assets/images/alpha/alpha-colour.webp" width="1460" height="1080" clipPath="url(#alpha-shape-clip)" />
             </g>
           </svg>
-          <DestinationLink to="germany" className="orbit-chip chip-de"><span className="flag flag-de"></span>Germany</DestinationLink>
-          <DestinationLink to="ireland" className="orbit-chip chip-ie"><span className="flag flag-ie"></span>Ireland</DestinationLink>
-          <DestinationLink to="netherlands" className="orbit-chip chip-nl"><span className="flag flag-nl"></span>Netherlands</DestinationLink>
+          <div className="alpha-chips">
+            <DestinationLink to="germany" className="orbit-chip chip-de"><span className="flag flag-de"></span>Germany</DestinationLink>
+            <DestinationLink to="ireland" className="orbit-chip chip-ie"><span className="flag flag-ie"></span>Ireland</DestinationLink>
+            <DestinationLink to="netherlands" className="orbit-chip chip-nl"><span className="flag flag-nl"></span>Netherlands</DestinationLink>
+          </div>
         </div>
       </div>
     </section>

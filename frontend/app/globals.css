@@ -62,12 +62,11 @@ p { margin: 0 0 1em; }
 .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin: 30px 0 26px; }
 .hero-trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: .9rem; color: var(--muted); }
 .hero-trust li::before { content: "✓ "; color: var(--cyan); font-weight: 700; }
-.alpha-hero { position: relative; overflow: hidden; padding: 70px 0 90px;
+.alpha-hero { position: relative; overflow: hidden; padding: 56px 0 64px;
   background:
     radial-gradient(circle at 88% 30%, rgba(15, 163, 200, .16), transparent 42%),
     radial-gradient(circle at 10% 90%, rgba(31, 79, 224, .08), transparent 40%),
     linear-gradient(180deg, var(--tint), var(--white)); }
-.alpha-watermark { position: absolute; left: -2%; bottom: -28%; font-family: var(--font-head); font-weight: 800; font-size: 42rem; line-height: 1; color: rgba(31, 79, 224, .045); pointer-events: none; user-select: none; }
 .alpha-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
 .alpha-kicker { display: inline-flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px 6px 6px; font-size: .85rem; font-weight: 600; color: var(--navy); box-shadow: 0 4px 14px rgba(15, 31, 69, .06); margin-bottom: 22px; }
 .alpha-kicker span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--cyan)); color: var(--white); font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; line-height: 1; padding-bottom: 2px; }
@@ -75,7 +74,7 @@ p { margin: 0 0 1em; }
 .alpha-hero h1 .grad { background: linear-gradient(135deg, var(--blue), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* The α artwork: the real logo α, revealed by pens that write each stroke. viewBox 1460x1080 */
-.alpha-art { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1460 / 1080; justify-self: end; }
+.alpha-art { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1460 / 1080; justify-self: end; margin-bottom: 64px; }
 .alpha-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .alpha-letter { filter: drop-shadow(0 10px 14px rgba(15, 31, 69, .12)); }
 .alpha-pen { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0;
@@ -87,13 +86,14 @@ p { margin: 0 0 1em; }
 @keyframes alpha-write { from { stroke-dashoffset: 1; } }
 .alpha-photo { transform-box: view-box; transform-origin: 34% 52%; animation: alpha-photo-in 1s ease-out 1s both; }
 @keyframes alpha-photo-in { from { opacity: 0; transform: scale(.94); } }
-.orbit-chip { position: absolute; display: flex; align-items: center; gap: 10px; background: var(--white); color: var(--navy); font-family: var(--font-head); font-weight: 700; font-size: .92rem; padding: 10px 18px 10px 12px; border-radius: 999px; box-shadow: 0 10px 26px rgba(15, 31, 69, .14);
+.alpha-chips { position: absolute; left: 0; right: 0; top: calc(100% + 12px); display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.orbit-chip { position: relative; display: flex; align-items: center; gap: 10px; background: var(--white); color: var(--navy); font-family: var(--font-head); font-weight: 700; font-size: .92rem; padding: 10px 18px 10px 12px; border-radius: 999px; box-shadow: 0 10px 26px rgba(15, 31, 69, .14);
   animation: chip-in .5s ease-out both, chip-float 5s ease-in-out infinite; transition: box-shadow .2s; }
 .orbit-chip:hover { box-shadow: 0 12px 30px rgba(31, 79, 224, .3); }
 .orbit-chip .flag { width: 26px; height: 18px; }
-.chip-de { left: -4%; top: 0%; animation-delay: 2.4s, 2.9s; }
-.chip-ie { left: -6%; top: 86%; animation-delay: 2.6s, 1.2s; }
-.chip-nl { right: -6%; top: 46%; animation-delay: 2.8s, 3.6s; }
+.chip-de { animation-delay: 2.4s, 2.9s; }
+.chip-ie { animation-delay: 2.55s, 3.05s; }
+.chip-nl { animation-delay: 2.7s, 3.2s; }
 @keyframes chip-in { from { opacity: 0; transform: translateY(12px) scale(.9); } }
 @keyframes chip-float { 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .alpha-pen, .alpha-photo, .orbit-chip { animation: none !important; } }
