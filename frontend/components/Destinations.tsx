@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { onShowDestination, type Destination } from "./events";
 
 type Route = { title: string; text: string; color: "blue" | "green" | "grey" | "gold" };
@@ -126,6 +127,9 @@ export default function Destinations() {
                   </>
                 )}
                 {c.note && <p className="note">{c.note}</p>}
+                <Link href={`/destinations/${c.id}`} className="btn btn-primary dest-guide-btn">
+                  Read the full {c.name} guide
+                </Link>
               </div>
               <div className="route-cards">
                 {c.routes.map((r) => (

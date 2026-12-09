@@ -1,8 +1,7 @@
-"use client";
+import Link from "next/link";
+import type { Destination } from "./events";
 
-import { showDestination, type Destination } from "./events";
-
-/** A link to /#germany, /#ireland or /#netherlands that opens the right tab. */
+/** A link to a country guide page: /destinations/germany, /destinations/ireland or /destinations/netherlands. */
 export default function DestinationLink({
   to,
   className,
@@ -13,17 +12,8 @@ export default function DestinationLink({
   children: React.ReactNode;
 }) {
   return (
-    <a
-      href={`/#${to}`}
-      className={className}
-      onClick={(e) => {
-        // On other pages (e.g. About) there is no Destinations section: let the link go to the home page.
-        if (!document.getElementById("destinations")) return;
-        e.preventDefault();
-        showDestination(to);
-      }}
-    >
+    <Link href={`/destinations/${to}`} className={className}>
       {children}
-    </a>
+    </Link>
   );
 }

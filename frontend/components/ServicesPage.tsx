@@ -249,7 +249,7 @@ export function Pathways() {
                   </li>
                 ))}
               </ul>
-              <DestinationLink to={c.id} className="link-arrow">More on {c.name}</DestinationLink>
+              <DestinationLink to={c.id} className="link-arrow">Full {c.name} guide</DestinationLink>
             </div>
           ))}
         </div>
