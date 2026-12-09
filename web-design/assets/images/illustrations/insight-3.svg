@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Ireland permits: green hills and an approved document -->
+  <rect width="300" height="300" fill="#e6f6ee"/>
+  <circle cx="230" cy="60" r="26" fill="#ffd56b"/>
+  <path d="M0 190c60-50 120-50 180-10s100 30 120 10v110H0z" fill="#7cc58f"/>
+  <path d="M0 220c80-40 160-30 220 0s60 10 80 0v80H0z" fill="#3fa766"/>
+  <path d="M0 250c70-20 140-10 300 10v40H0z" fill="#169b62"/>
+  <g transform="rotate(6 120 110)">
+    <rect x="72" y="40" width="104" height="132" rx="8" fill="#fff" stroke="#cfe5d8" stroke-width="3"/>
+    <path d="M90 68h68M90 86h68M90 104h50M90 122h60" stroke="#c9d6e8" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="150" cy="148" r="18" fill="#ff883e"/>
+    <path d="M141 148l6 6 12-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

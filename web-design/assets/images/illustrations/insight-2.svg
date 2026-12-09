@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Study guide: books, graduation cap, German flag pennant -->
+  <rect width="300" height="300" fill="#fff6e2"/>
+  <rect x="70" y="150" width="160" height="26" rx="4" fill="#1f4fe0"/>
+  <rect x="80" y="126" width="146" height="24" rx="4" fill="#fff" stroke="#e1d3b6" stroke-width="3"/>
+  <rect x="64" y="176" width="172" height="28" rx="4" fill="#6a4f9c"/>
+  <path d="M92 138h120" stroke="#e1d3b6" stroke-width="3"/>
+  <path d="M90 104l60-30 60 30-60 30z" fill="#1d2433"/>
+  <path d="M114 116v18c0 8 16 16 36 16s36-8 36-16v-18l-36 18z" fill="#2b3550"/>
+  <path d="M210 104v34" stroke="#ffb703" stroke-width="4"/><circle cx="210" cy="142" r="6" fill="#ffb703"/>
+  <path d="M232 40v90" stroke="#8a93a6" stroke-width="4"/>
+  <rect x="234" y="42" width="48" height="11" fill="#000"/><rect x="234" y="53" width="48" height="11" fill="#dd0000"/><rect x="234" y="64" width="48" height="11" fill="#ffce00"/>
+</svg>
