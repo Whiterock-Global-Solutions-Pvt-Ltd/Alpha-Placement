@@ -63,6 +63,29 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   redirect(HOME_PATH[role]);
 }
 
+/** First admin account. Django allows this only while no admin exists, so it works once. */
+export async function setupAdmin(_: FormState, fd: FormData): Promise<FormState> {
+  const name = text(fd, "name", 120);
+  const email = text(fd, "email", 160).toLowerCase();
+  const password = str(fd, "password");
+  const fields = { name, email };
+  if (!name) return { error: "Please enter your name.", fields };
+  if (!isEmail(email)) return { error: "Please enter a valid email address.", fields };
+  const weak = passwordProblem(password);
+  if (weak) return { error: weak, fields };
+  if (password !== str(fd, "confirm")) return { error: "The two passwords do not match.", fields };
+  try {
+    const { token } = await api<Session>("/auth/admin-setup/", {
+      method: "POST", body: { name, email, password, key: str(fd, "key") },
+    });
+    await createSession(token);
+  } catch (e) {
+    if (e instanceof ApiError) return { error: e.message, fields };
+    throw e;
+  }
+  redirect("/admin");
+}
+
 export async function logout() {
   await destroySession();
   redirect("/portal");

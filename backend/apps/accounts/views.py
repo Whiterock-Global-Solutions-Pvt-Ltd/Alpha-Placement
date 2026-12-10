@@ -1,5 +1,9 @@
+import secrets
+
+from django.conf import settings
 from django.contrib.auth.hashers import make_password
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
+from django.db.models import Q
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -137,6 +141,66 @@ class GoogleLoginView(APIView):
         except IntegrityError:
             return fail("google_failed")
         return _session_response(user, status.HTTP_201_CREATED, is_new=True)
+
+
+def admin_exists() -> bool:
+    return User.objects.filter(Q(role=Role.ADMIN) | Q(is_superuser=True)).exists()
+
+
+def _setup_key_required() -> bool:
+    return bool(settings.ADMIN_SETUP_KEY) or not settings.DEBUG
+
+
+class AdminSetupView(APIView):
+    """Create the first admin account from the admin log-in page.
+    GET  -> {"needed": bool, "key_required": bool, "enabled": bool}
+    POST -> {name, email, password, key}: works only while no admin exists, then never again."""
+
+    permission_classes = [AllowAny]
+    THROTTLE_KEY = "admin-setup"
+
+    def get(self, request):
+        needed = not admin_exists()
+        enabled = needed and (settings.DEBUG or bool(settings.ADMIN_SETUP_KEY))
+        return Response({"needed": needed, "key_required": _setup_key_required(), "enabled": enabled})
+
+    def post(self, request):
+        gone = Response({"detail": "An admin account already exists. Please log in."}, status=status.HTTP_403_FORBIDDEN)
+        if admin_exists():
+            return gone
+        if not settings.DEBUG and not settings.ADMIN_SETUP_KEY:
+            return Response({"detail": "Admin setup is turned off. Set ADMIN_SETUP_KEY in the backend .env."},
+                            status=status.HTTP_403_FORBIDDEN)
+        if throttle.is_throttled(self.THROTTLE_KEY):
+            return Response({"detail": "Too many attempts. Please wait 15 minutes and try again."},
+                            status=status.HTTP_429_TOO_MANY_REQUESTS)
+        if settings.ADMIN_SETUP_KEY and not secrets.compare_digest(
+            str(request.data.get("key", "")).encode(), settings.ADMIN_SETUP_KEY.encode()
+        ):
+            throttle.record_failure(self.THROTTLE_KEY)
+            return Response({"detail": "The setup key is incorrect."}, status=status.HTTP_400_BAD_REQUEST)
+
+        name = str(request.data.get("name", "")).strip()[:120]
+        if not name:
+            return Response({"name": ["Please enter your name."]}, status=status.HTTP_400_BAD_REQUEST)
+        creds = CredentialsSerializer(data=request.data)
+        creds.is_valid(raise_exception=True)
+
+        with transaction.atomic():
+            # One request at a time: two people submitting together cannot both become admin.
+            if connection.vendor == "postgresql":
+                with connection.cursor() as cur:
+                    cur.execute("SELECT pg_advisory_xact_lock(724001)")
+            if admin_exists():
+                return gone
+            try:
+                user = User.objects.create_superuser(
+                    creds.validated_data["email"], creds.validated_data["password"], name=name,
+                )
+            except IntegrityError:
+                return Response({"email": [TAKEN]}, status=status.HTTP_400_BAD_REQUEST)
+        throttle.clear_failures(self.THROTTLE_KEY)
+        return _session_response(user, status.HTTP_201_CREATED)
 
 
 class LogoutView(APIView):

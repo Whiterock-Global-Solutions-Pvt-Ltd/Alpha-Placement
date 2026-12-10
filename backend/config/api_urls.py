@@ -42,6 +42,7 @@ urlpatterns = [
     path("auth/register/employer/", accounts.RegisterEmployerView.as_view(), name="register-employer"),
     path("auth/login/", accounts.LoginView.as_view(), name="login"),
     path("auth/google/", accounts.GoogleLoginView.as_view(), name="login-google"),
+    path("auth/admin-setup/", accounts.AdminSetupView.as_view(), name="admin-setup"),
     path("auth/logout/", accounts.LogoutView.as_view(), name="logout"),
     path("auth/me/", accounts.MeView.as_view(), name="me"),
     path("auth/password/", accounts.ChangePasswordView.as_view(), name="change-password"),

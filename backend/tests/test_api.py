@@ -252,3 +252,61 @@ class ApiTests(TestCase):
         self.assertEqual(r.status_code, 201)
         self.assertEqual(adm.get("/api/v1/admin/conversations/?unread=1&role=employer").data["count"], 1)
         self.assertEqual(adm.get("/api/v1/messages/").status_code, 403)
+
+
+class AdminSetupTests(TestCase):
+    """The first admin account is created once from the admin log-in page, then never again."""
+
+    URL = "/api/v1/auth/admin-setup/"
+    BODY = {"name": "Owner", "email": "Owner@Alpha.test", "password": PASSWORD}
+
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(DEBUG=True, ADMIN_SETUP_KEY="")
+    def test_first_admin_only_once(self):
+        c = APIClient()
+        self.assertEqual(c.get(self.URL).json(), {"needed": True, "key_required": False, "enabled": True})
+        r = c.post(self.URL, self.BODY, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(r.json()["user"]["role"], "admin")
+        owner = User.objects.get(email="owner@alpha.test")
+        self.assertTrue(owner.is_superuser)
+        # The form is gone and a second attempt is refused.
+        self.assertFalse(c.get(self.URL).json()["needed"])
+        r = c.post(self.URL, {**self.BODY, "email": "intruder@x.test"}, format="json")
+        self.assertEqual(r.status_code, 403)
+        self.assertFalse(User.objects.filter(email="intruder@x.test").exists())
+        # The new admin can log in normally.
+        r = c.post("/api/v1/auth/login/", {"email": "owner@alpha.test", "password": PASSWORD, "role": "admin"}, format="json")
+        self.assertEqual(r.status_code, 200)
+
+    @override_settings(DEBUG=False, ADMIN_SETUP_KEY="s3cret-setup-key")
+    def test_key_checked_and_throttled(self):
+        c = APIClient()
+        self.assertEqual(c.get(self.URL).json(), {"needed": True, "key_required": True, "enabled": True})
+        r = c.post(self.URL, {**self.BODY, "key": "wrong"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(User.objects.exists())
+        r = c.post(self.URL, {**self.BODY, "key": "s3cret-setup-key"}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        cache.clear()
+        User.objects.all().delete()
+        for _ in range(5):
+            c.post(self.URL, {**self.BODY, "key": "wrong"}, format="json")
+        r = c.post(self.URL, {**self.BODY, "key": "s3cret-setup-key"}, format="json")
+        self.assertEqual(r.status_code, 429)
+
+    @override_settings(DEBUG=False, ADMIN_SETUP_KEY="")
+    def test_off_in_production_without_key(self):
+        c = APIClient()
+        self.assertFalse(c.get(self.URL).json()["enabled"])
+        self.assertEqual(c.post(self.URL, self.BODY, format="json").status_code, 403)
+        self.assertFalse(User.objects.exists())
+
+    @override_settings(DEBUG=True, ADMIN_SETUP_KEY="")
+    def test_weak_password_and_missing_name(self):
+        c = APIClient()
+        self.assertEqual(c.post(self.URL, {**self.BODY, "password": "short"}, format="json").status_code, 400)
+        self.assertEqual(c.post(self.URL, {**self.BODY, "name": ""}, format="json").status_code, 400)
+        self.assertFalse(User.objects.exists())

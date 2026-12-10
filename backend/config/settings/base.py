@@ -107,6 +107,11 @@ SESSION_DAYS = env.int("SESSION_DAYS", default=7)
 # "Continue with Google" for employees: the same OAuth client id as the Next.js site.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 
+# First admin account: created once on the admin log-in page, then that form is gone for good.
+# With this key set, the form asks for it. In production (DEBUG off) the key is required:
+# without it, the form stays off and you use "manage.py createsuperuser" instead.
+ADMIN_SETUP_KEY = env("ADMIN_SETUP_KEY", default="")
+
 # --- Internationalisation ------------------------------------------------
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "UTC"

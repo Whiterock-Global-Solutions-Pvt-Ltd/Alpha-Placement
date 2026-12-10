@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { changePassword, login } from "@/actions/auth";
+import { changePassword, login, setupAdmin } from "@/actions/auth";
 import { STATUS_LABEL, type Role } from "@/lib/constants";
 import type { FormState } from "@/lib/form";
 
@@ -74,6 +74,21 @@ export function LoginForm({ role }: { role: Role }) {
       <label>Email<input name="email" type="email" defaultValue={v("email")} key={v("email")} required autoComplete="email" autoFocus /></label>
       <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
       <Submit pending={pending} className="btn btn-primary btn-block">Log in</Submit>
+    </form>
+  );
+}
+
+/** Shown on the admin log-in page only while no admin account exists. */
+export function AdminSetupForm({ keyRequired }: { keyRequired: boolean }) {
+  const { state, formAction, pending, v } = useForm(setupAdmin);
+  return (
+    <form action={formAction} className="ap-form">
+      <Notice state={state} />
+      <label>Your name<input name="name" defaultValue={v("name")} key={`n${v("name")}`} required maxLength={120} autoComplete="name" autoFocus /></label>
+      <label>Email<input name="email" type="email" defaultValue={v("email")} key={`e${v("email")}`} required autoComplete="email" /></label>
+      <PasswordFields />
+      {keyRequired && <label>Setup key<input name="key" type="password" required autoComplete="off" /></label>}
+      <Submit pending={pending} className="btn btn-primary btn-block">Create admin account</Submit>
     </form>
   );
 }
