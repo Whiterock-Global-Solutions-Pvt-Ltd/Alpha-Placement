@@ -30,7 +30,7 @@ export default function Services() {
         <div className="hub">
           <div className="hub-arcs" aria-hidden="true"><span></span><span></span><span></span></div>
           <div className="hub-photo">
-            <Image src="/assets/logo-cropped.png" alt="Alpha Placement" className="hub-fallback" width={1248} height={688} />
+            <Image src="/assets/logo.png" alt="Alpha Placements Limited" className="hub-fallback" width={912} height={436} />
           </div>
           <ul className="hub-chips">
             {CHIPS.map((c) => (

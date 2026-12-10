@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <Image src="/assets/logo-cropped.png" alt="Alpha Placement" className="footer-logo" width={1248} height={688} />
+          <Image src="/assets/logo.png" alt="Alpha Placements Limited" className="footer-logo" width={912} height={436} />
           <p>Every ambition deserves a genuine opportunity. Trusted advice, ethical practices and professional support for your international future.</p>
         </div>
         <div>

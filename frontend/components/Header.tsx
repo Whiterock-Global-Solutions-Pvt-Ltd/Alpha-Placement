@@ -21,7 +21,7 @@ export default function Header() {
     <header className="site-header" id="top">
       <div className="container nav-wrap">
         <Link href="/" className="brand" aria-label="Alpha Placement home">
-          <Image src="/assets/logo-cropped.png" alt="Alpha Placement Foreign Employment (Pvt) Ltd" width={1248} height={688} priority />
+          <Image src="/assets/logo.png" alt="Alpha Placements Limited" width={912} height={436} priority />
         </Link>
         <button
           className="nav-toggle"
