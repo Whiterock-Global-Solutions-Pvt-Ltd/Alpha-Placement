@@ -110,8 +110,25 @@ function open() {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
+  migrate(db);
   seed(db);
   return db;
+}
+
+/* Changes to tables that already exist in a database created by an earlier version. */
+function migrate(db: DatabaseSync) {
+  const hasColumn = (table: string, column: string) =>
+    (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
+
+  // Google sign-in: the Google account id linked to a user (employees only).
+  if (!hasColumn("users", "google_id")) {
+    try {
+      db.exec("ALTER TABLE users ADD COLUMN google_id TEXT");
+    } catch (e) {
+      if (!String(e).includes("duplicate column")) throw e; // another process added it first
+    }
+  }
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_google_id ON users(google_id) WHERE google_id IS NOT NULL");
 }
 
 /* Starter data. Several processes can open the file at the same moment (e.g. build workers),

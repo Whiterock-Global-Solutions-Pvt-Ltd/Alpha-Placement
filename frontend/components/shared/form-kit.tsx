@@ -78,14 +78,15 @@ export function LoginForm({ role }: { role: Role }) {
   );
 }
 
-export function PasswordForm() {
+/** Change the password. hasPassword=false (accounts created with Google) sets a first password instead. */
+export function PasswordForm({ hasPassword = true }: { hasPassword?: boolean }) {
   const { state, formAction, pending } = useForm(changePassword);
   return (
     <form action={formAction} className="ap-form">
       <Notice state={state} />
-      <label>Current password<input name="current" type="password" required autoComplete="current-password" /></label>
+      {hasPassword && <label>Current password<input name="current" type="password" required autoComplete="current-password" /></label>}
       <PasswordFields />
-      <Submit pending={pending} className="btn btn-ghost">Change password</Submit>
+      <Submit pending={pending} className="btn btn-ghost">{hasPassword ? "Change password" : "Set password"}</Submit>
     </form>
   );
 }

@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AuthPage from "@/components/shared/AuthPage";
 import { EmployeeRegisterForm } from "@/components/employee/forms";
+import GoogleButton from "@/components/employee/GoogleButton";
 import { getCurrentUser } from "@/lib/auth";
+import { googleEnabled } from "@/lib/google";
 
-export const metadata: Metadata = { title: "Employee Registration | Alpha Placement", description: "Free to register. Tell us about your skills so we can match you with the right jobs." };
+const SUB = "Free to register. Tell us about your skills so we can match you with the right jobs.";
+
+export const metadata: Metadata = { title: "Employee Registration | Alpha Placement", description: SUB };
 
 export default async function EmployeeRegisterPage() {
   if ((await getCurrentUser())?.role === "employee") redirect("/employee");
   return (
-    <AuthPage who="employee" mode="register" title="Create your employee account" sub="Free to register. Tell us about your skills so we can match you with the right jobs.">
+    <AuthPage who="employee" mode="register" title="Create your employee account" sub={SUB}>
+      {googleEnabled() && <GoogleButton mode="register" />}
       <EmployeeRegisterForm />
     </AuthPage>
   );

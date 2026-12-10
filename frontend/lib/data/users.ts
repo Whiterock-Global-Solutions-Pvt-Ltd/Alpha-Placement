@@ -30,3 +30,18 @@ export function setUserStatus(id: number, status: UserStatus) {
 export function deleteUser(id: number) {
   run("DELETE FROM users WHERE id = ? AND role <> 'admin'", id);
 }
+
+/* ----- Google sign-in ----- */
+
+export function findUserByGoogleId(googleId: string) {
+  return one<{ id: number; role: string; status: UserStatus }>("SELECT id, role, status FROM users WHERE google_id = ?", googleId);
+}
+
+export function linkGoogleAccount(id: number, googleId: string) {
+  run("UPDATE users SET google_id = ? WHERE id = ?", googleId, id);
+}
+
+/** Accounts created with Google have no password until the user sets one. */
+export function hasPassword(id: number) {
+  return getPasswordHash(id) !== "";
+}

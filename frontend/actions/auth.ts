@@ -93,11 +93,13 @@ export async function logout() {
 export async function changePassword(_: FormState, fd: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) redirect("/portal");
-  if (!verifyPassword(str(fd, "current"), getPasswordHash(user.id))) return { error: "Your current password is incorrect." };
+  const hash = getPasswordHash(user.id);
+  // Accounts created with Google have no password yet: they can set one without the current one.
+  if (hash && !verifyPassword(str(fd, "current"), hash)) return { error: "Your current password is incorrect." };
   const next = str(fd, "password");
   const weak = passwordProblem(next);
   if (weak) return { error: weak };
   if (next !== str(fd, "confirm")) return { error: "The two new passwords do not match." };
   setPassword(user.id, hashPassword(next));
-  return { ok: "Password changed." };
+  return { ok: hash ? "Password changed." : "Password set. You can now also log in with your email." };
 }

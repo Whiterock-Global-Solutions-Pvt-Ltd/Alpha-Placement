@@ -14,6 +14,7 @@ export default async function EmployeeDashboard({ searchParams }: { searchParams
   const me = getEmployee(user.id)!;
   const apps = listApplications({ employeeId: user.id });
   const appliedTo = new Set(apps.map((a) => a.job_id));
+  const industryLabel = me.industry || "all industries"; // empty for new Google sign-ups
   const industryJobs = listJobs({ status: "published", industry: me.industry });
   const matches = industryJobs.filter((j) => !appliedTo.has(j.id)).slice(0, 4);
   const active = apps.filter((a) => a.status !== "rejected" && a.status !== "withdrawn");
@@ -29,7 +30,7 @@ export default async function EmployeeDashboard({ searchParams }: { searchParams
 
       <div className="stat-grid">
         <StatCard label="Active applications" value={active.length} href="/employee/applications" />
-        <StatCard label={`Open jobs in ${me.industry}`} value={industryJobs.length} href={`/employee/jobs?industry=${encodeURIComponent(me.industry)}`} />
+        <StatCard label={`Open jobs in ${industryLabel}`} value={industryJobs.length} href={`/employee/jobs?industry=${encodeURIComponent(me.industry)}`} />
         <StatCard label="Profile complete" value={`${complete}%`} href="/employee/profile" />
       </div>
 
@@ -45,7 +46,7 @@ export default async function EmployeeDashboard({ searchParams }: { searchParams
         {matches.length ? (
           <div className="job-tiles">{matches.map((j) => <JobTile key={j.id} job={j} />)}</div>
         ) : (
-          <p className="empty">No new jobs in {me.industry} right now. <Link href="/employee/jobs">Browse other industries</Link>.</p>
+          <p className="empty">No new jobs in {industryLabel} right now. <Link href="/employee/jobs">Browse other industries</Link>.</p>
         )}
       </section>
 
