@@ -24,10 +24,10 @@ export function ServicesHero() {
           </nav>
           <p className="alpha-kicker hero-in" style={delay(0.1)}><span>α</span> Our Services</p>
           <h1 className="hero-in" style={delay(0.2)}>
-            Study, work and hire abroad with <span className="grad">expert guidance.</span>
+            Work and hire abroad with <span className="grad">expert guidance.</span>
           </h1>
           <p className="lead hero-in" style={delay(0.35)}>
-            From your first eligibility check to your first week abroad, we guide students, skilled workers,
+            From your first eligibility check to your first week abroad, we guide skilled workers,
             professionals and employers through every step, with honest advice and verified opportunities.
           </p>
           <div className="hero-actions hero-in" style={delay(0.5)}>
@@ -41,14 +41,14 @@ export function ServicesHero() {
             <Image src={`${PHOTOS}/employer-team.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
           </div>
           <div className="collage-small">
-            <Image src={`${PHOTOS}/student.jpg`} alt="" fill sizes="220px" />
+            <Image src={`${PHOTOS}/employer-person.jpg`} alt="" fill sizes="220px" />
           </div>
           <div className="collage-badge">
             <span className="badge-ic"><Icon name="shield" /></span>
-            <span><strong>4 services, 1 process</strong>Free first assessment</span>
+            <span><strong>3 services, 1 process</strong>Free first assessment</span>
           </div>
           <div className="collage-plane"><Icon name="brief" /></div>
-          <span className="collage-chip chip-a"><Icon name="cap" />University Admissions</span>
+          <span className="collage-chip chip-a"><Icon name="shield" />Employer Verification</span>
           <span className="collage-chip chip-b"><Icon name="visa" />Visa Guidance</span>
           <span className="collage-chip chip-c"><Icon name="users" />Job Matching</span>
         </div>
@@ -60,26 +60,6 @@ export function ServicesHero() {
 type Area = { id: string; icon: IconName; img: string; alt: string; title: string; who: string; intro: string; items: string[]; href: string; cta: string };
 
 const AREAS: Area[] = [
-  {
-    id: "students",
-    icon: "cap",
-    img: "students-group.jpg",
-    alt: "Two students planning their studies on a laptop",
-    title: "Overseas Education",
-    who: "A/L students, diploma holders, graduates and working professionals",
-    intro: "Honest guidance to the right university and programme, and a complete student visa application.",
-    items: [
-      "Academic profile assessment (O/L, A/L or Bachelor's)",
-      "University and course shortlisting (DAAD, uni-assist)",
-      "Direct entry or Studienkolleg route check via Anabin",
-      "IELTS, TOEFL, TestDaF or Goethe planning",
-      "Blocked account, tuition and budget planning",
-      "Student visa documents and embassy appointment",
-      "Accommodation guidance and pre-departure briefing",
-    ],
-    href: "/#study",
-    cta: "Study in Germany guide",
-  },
   {
     id: "skilled-workers",
     icon: "brief",
@@ -147,9 +127,9 @@ export function ServiceAreas() {
       <div className="container">
         <div className="section-head" data-reveal>
           <p className="eyebrow">What We Do</p>
-          <h2>Four services, one honest process</h2>
+          <h2>Three services, one honest process</h2>
           <p className="section-sub">
-            Whether you want to study, work or hire, you get the same careful eligibility check before anything else.
+            Whether you want to work abroad or hire, you get the same careful eligibility check before anything else.
           </p>
         </div>
         <div data-reveal style={delay(0.1)}>
@@ -192,7 +172,6 @@ const PATHWAYS: { id: "germany" | "ireland" | "netherlands"; name: string; flag:
     name: "Germany",
     flag: "flag-de",
     routes: [
-      { name: "Student Visa (§16b)", figure: "€11,904 / year", text: "Blocked account funds for living costs; most public universities charge no general tuition." },
       { name: "EU Blue Card (§18g)", figure: "€50,700", text: "Standard salary; €45,934.20 for shortage occupations and recent graduates." },
       { name: "Skilled Worker (§18a / §18b)", figure: "Job offer", text: "Recognised degree or vocational qualification plus a specific qualified job." },
       { name: "Opportunity Card (§20a)", figure: "€1,091 / month", text: "Job-search visa for up to 12 months; at least 6 points; part-time work up to 20 hrs/week." },
@@ -217,7 +196,6 @@ const PATHWAYS: { id: "germany" | "ireland" | "netherlands"; name: string; flag:
       { name: "Highly Skilled Migrant", figure: "€5,942 / month", text: "Age 30+ (€4,357 under 30), excluding holiday allowance. Employer must be an IND-recognised sponsor." },
       { name: "EU Blue Card", figure: "Degree + salary", text: "Highly qualified work; the employer does not need to be a recognised sponsor." },
       { name: "GVVA single permit", figure: "Labour test", text: "Regular jobs over 3 months where the employer shows no EU/EEA candidate was found." },
-      { name: "Student residence permit", figure: "16 hrs / week", text: "Through an IND-recognised institution; full-time work allowed in June, July and August." },
     ],
   },
 ];
@@ -304,7 +282,7 @@ export function Sectors() {
 const CANDIDATE_STEPS = [
   ["Free assessment", "Qualifications, experience, language, funds and goals reviewed in one meeting."],
   ["Route & recognition check", "We find the legal route and the authority that recognises your qualification."],
-  ["Genuine offer or admission", "A verified job offer or a real university admission, never a fake letter."],
+  ["Genuine job offer", "A verified job offer from a real employer, never a fake letter."],
   ["Documents & embassy", "Checklist, authentication, application forms and appointment preparation."],
   ["Pre-departure & arrival", "Travel briefing, SLBFE registration where needed, address and permit steps."],
 ];
@@ -339,7 +317,7 @@ export function HowWeWork() {
           <h2>A clear process for candidates and employers</h2>
         </div>
         <div className="track-grid">
-          <Track title="For students & candidates" icon="id" steps={CANDIDATE_STEPS} d={0} />
+          <Track title="For candidates" icon="id" steps={CANDIDATE_STEPS} d={0} />
           <Track title="For employers" icon="clip" steps={EMPLOYER_STEPS} d={0.15} />
         </div>
       </div>

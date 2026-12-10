@@ -6,9 +6,8 @@ import { chooseAudience, onChooseAudience, onEnquire, type Audience } from "./ev
 const FAQS = [
   ["Can you guarantee my visa?", "No. Visa decisions are made only by the embassy or immigration authority. Anyone who guarantees a visa is not being honest with you. We give realistic advice and make your application as complete and accurate as possible."],
   ["Do I need an agent to apply to the German Embassy?", "No. The German Embassy in Colombo states that visa agents are not affiliated with it and that applicants can apply directly. We offer independent consultancy support for people who want expert guidance on routes, eligibility and documentation."],
-  ["Are my A/L results enough to study in Germany?", "Usually not on their own. Depending on your subject stream, grades and any university credits, you may qualify for direct admission or need to complete a Studienkolleg first. We check this through Anabin and the university's rules."],
   ["Does a shortage occupation mean I will get a job?", "No. A shortage label is not a job offer or a visa. You still need to meet the exact route, qualification, language, job and salary conditions."],
-  ["How long does the process take?", "For Germany, the embassy says long-stay visa decisions generally take around three months after your appointment. Preparation (recognition, language, admission or job offer) can take longer, so start early."],
+  ["How long does the process take?", "For Germany, the embassy says long-stay visa decisions generally take around three months after your appointment. Preparation (recognition, language and job offer) can take longer, so start early."],
 ];
 
 export function Faq() {
@@ -33,7 +32,7 @@ export function Faq() {
 export function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
   const [audience, setAudience] = useState<Audience>("employee");
-  const [interest, setInterest] = useState("Study abroad");
+  const [interest, setInterest] = useState("Skilled worker visa");
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
   const isEmployer = audience === "employer";
@@ -68,7 +67,7 @@ export function Contact() {
         : "Thank you! We will contact you shortly."
     );
     formRef.current?.reset();
-    setInterest("Study abroad");
+    setInterest("Skilled worker visa");
     setMessage("");
   }
 
@@ -97,7 +96,7 @@ export function Contact() {
             <label className={isEmployer ? "" : "on"}>
               <input type="radio" name="audience" value="employee" checked={!isEmployer} onChange={() => switchTo("employee")} />
               <b>I&apos;m an employee</b>
-              <small>Looking to study or work abroad</small>
+              <small>Looking to work abroad</small>
             </label>
             <label className={isEmployer ? "on" : ""}>
               <input type="radio" name="audience" value="employer" checked={isEmployer} onChange={() => switchTo("employer")} />
@@ -160,8 +159,8 @@ export function Contact() {
               <div className="form-row">
                 <label>I am interested in
                   <select name="interest" value={interest} onChange={(e) => setInterest(e.target.value)}>
-                    <option>Study abroad</option>
                     <option>Skilled worker visa</option>
+                    <option>Job placement</option>
                     <option>Other</option>
                   </select>
                 </label>

@@ -7,7 +7,7 @@ import RevealOnScroll from "@/components/RevealOnScroll";
 export const metadata: Metadata = {
   title: "Our Services | Alpha Placement",
   description:
-    "Overseas education, skilled worker placement, professional careers and ethical employer recruitment for Germany, Ireland and the Netherlands, from Colombo, Sri Lanka.",
+    "Skilled worker placement, professional careers and ethical employer recruitment for Germany, Ireland and the Netherlands, from Colombo, Sri Lanka.",
 };
 
 export default function ServicesPage() {

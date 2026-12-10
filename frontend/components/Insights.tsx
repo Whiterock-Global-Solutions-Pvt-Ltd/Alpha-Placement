@@ -11,10 +11,9 @@ type Insight = { href: string; img: string; tag: string; title: string; text: st
 
 const INSIGHTS: Insight[] = [
   { href: "#germany", img: "insight-1.jpg", tag: "Skilled Work · Germany", title: "EU Blue Card 2026: what the €50,700 threshold means for you", text: "The standard salary, the lower €45,934.20 threshold for shortage roles, and who qualifies.", read: "3 min read" },
-  { href: "#study", img: "insight-2.jpg", tag: "Study · Germany", title: "Are my A/L results enough to study in Germany?", text: "Direct admission, Studienkolleg and the Anabin check explained for Sri Lankan students.", read: "4 min read" },
   { href: "#ireland", img: "insight-3.jpg", tag: "Employment Permits · Ireland", title: "Critical Skills vs General Permit: which one fits your job?", text: "Salary thresholds, eligible occupations and what changed in the May 2026 lists.", read: "3 min read" },
   { href: "#netherlands", img: "insight-4.jpg", tag: "Skilled Migration · Netherlands", title: "Highly Skilled Migrant or Blue Card in the Netherlands?", text: "Why the Dutch employer applies, what a recognised sponsor is, and which route suits you.", read: "3 min read" },
-  { href: "#faq", img: "insight-5.jpg", tag: "Stay Safe", title: "How to spot fake job offers and visa guarantees", text: "Fake letters, \"free study\" claims and promised visas: the warning signs to watch for.", read: "2 min read" },
+  { href: "#faq", img: "insight-5.jpg", tag: "Stay Safe", title: "How to spot fake job offers and visa guarantees", text: "Fake job letters, unrealistic promises and guaranteed visas: the warning signs to watch for.", read: "2 min read" },
 ];
 
 const DEST_LINKS = ["#germany", "#ireland", "#netherlands"];

@@ -22,7 +22,7 @@ const openSans = Open_Sans({
 export const metadata: Metadata = {
   title: "Alpha Placement | Your Path Abroad, Guided by Experts You Can Trust",
   description:
-    "Alpha Placement Foreign Employment (Pvt) Ltd: honest visa consultancy, overseas education guidance and ethical recruitment for Germany, Ireland and the Netherlands.",
+    "Alpha Placement Foreign Employment (Pvt) Ltd: honest visa consultancy and ethical recruitment for skilled workers, professionals and employers.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

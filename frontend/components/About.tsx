@@ -26,7 +26,7 @@ export function AboutHero() {
           </h1>
           <p className="lead hero-in" style={delay(0.35)}>
             An international visa consultancy and placement service with its main office in the United Kingdom and
-            corporate offices in Sri Lanka and India, helping students,
+            corporate offices in Sri Lanka and India, helping skilled workers,
             professionals and families build their future in Germany, Ireland and the Netherlands.
           </p>
         </div>
@@ -61,9 +61,9 @@ export function About() {
             <h2>Every international journey is an important life decision.</h2>
             <p>
               Alpha Placement is an international visa consultancy and placement service dedicated to helping
-              students, professionals and families access opportunities abroad. Through personalised guidance,
+              skilled workers, professionals and families access opportunities abroad. Through personalised guidance,
               transparent processes and ethical recruitment practices, we support our clients throughout their journey
-              towards international education, employment and travel.
+              towards international employment and travel.
             </p>
             <p>
               We make sure you understand your options, eligibility, costs, requirements and likely outcomes{" "}
@@ -81,7 +81,7 @@ export function About() {
             <h3>Our Vision</h3>
             <p>
               To become a trusted and recognised international recruitment consultancy, empowering individuals to
-              access global education, employment and career opportunities through ethical practices, professional
+              access global employment and career opportunities through ethical practices, professional
               guidance and reliable international partnerships.
             </p>
           </article>
@@ -89,7 +89,7 @@ export function About() {
             <span className="vm-icon"><Icon name="plane" /></span>
             <h3>Our Mission</h3>
             <p>
-              To provide comprehensive, transparent and personalised overseas recruitment, education and visa
+              To provide comprehensive, transparent and personalised overseas recruitment and visa
               consultancy services by connecting aspiring individuals with genuine international opportunities.
             </p>
           </article>
@@ -104,7 +104,7 @@ export function About() {
 
 const VALUES = [
   ["Honesty", "We provide realistic advice, communicate transparently and never guarantee visa approvals or outcomes beyond our control."],
-  ["Integrity", "We maintain the highest ethical standards, never compromise document authenticity and work only with genuine employers and recognised educational institutions."],
+  ["Integrity", "We maintain the highest ethical standards, never compromise document authenticity and work only with genuine, verified employers."],
   ["Clarity", "We ensure clients receive clear information about eligibility, documentation, fees, processing timelines, requirements and potential risks."],
   ["Care", "We recognise that every international journey represents an important life decision. We treat every client with respect, understanding and individual attention."],
   ["Compliance", "We are committed to following applicable immigration, recruitment, employment and data protection regulations in every country in which we operate."],
@@ -131,8 +131,8 @@ export function BrandPromise() {
 
 const OFFICES = [
   { country: "United Kingdom", role: "Main Office", text: "Our head office and the centre of our international operations." },
-  { country: "Sri Lanka", role: "Corporate Office", text: "Supporting students, professionals and families in Sri Lanka." },
-  { country: "India", role: "Corporate Office", text: "Supporting students, professionals and families in India." },
+  { country: "Sri Lanka", role: "Corporate Office", text: "Supporting skilled workers, professionals and families in Sri Lanka." },
+  { country: "India", role: "Corporate Office", text: "Supporting skilled workers, professionals and families in India." },
 ];
 
 export function Offices() {
@@ -184,7 +184,6 @@ export function Values() {
 }
 
 const AUDIENCES: { icon: IconName; img: string; alt: string; title: string; text: string; href: string; cta: string }[] = [
-  { icon: "cap", img: "insight-2.jpg", alt: "Students looking at a laptop together", title: "Students", text: "Honest eligibility checks, university and programme matching, and step-by-step help with your study visa.", href: "/#study", cta: "Study in Germany" },
   { icon: "brief", img: "employer-person.jpg", alt: "Skilled worker in safety gear", title: "Professionals", text: "Guidance on skilled work routes, qualification recognition and genuine job opportunities abroad.", href: "/#jobs", cta: "Browse jobs" },
   { icon: "users", img: "students-group.jpg", alt: "Two people planning together at a laptop", title: "Families", text: "Realistic advice when a move abroad affects the whole family: visa guidance, documents and pre-departure support.", href: "/services", cta: "Our services" },
   { icon: "shield", img: "employer-team.jpg", alt: "Employer shaking hands with a candidate", title: "Employers", text: "Screened, qualified candidates from Sri Lanka and South India, recruited ethically and compliantly.", href: "/#employers", cta: "Hire with us" },
@@ -252,7 +251,7 @@ export function Commitment() {
           <ul className="promise-list">
             {[
               ["No false guarantees.", "We never promise visas or jobs. Decisions rest with embassies and employers."],
-              ["Genuine opportunities only.", "We work with real employers and recognised universities."],
+              ["Genuine opportunities only.", "We work only with real, verified employers."],
               ["Transparent fees.", "You know what you pay and what for, before you start."],
               ["Authentic documents.", "We never alter or fabricate paperwork."],
             ].map(([title, text], i) => (

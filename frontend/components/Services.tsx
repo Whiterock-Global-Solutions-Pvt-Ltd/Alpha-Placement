@@ -5,11 +5,11 @@ import Icon, { type IconName } from "./Icon";
 /* Floating service chips around the logo on arcs */
 const CHIPS: { label: string; icon: IconName; color: string; pos: string }[] = [
   { label: "Visa Guidance", icon: "visa", color: "c-blue", pos: "pos-top" },
-  { label: "University Admissions", icon: "cap", color: "c-gold", pos: "pos-l1" },
+  { label: "Employer Verification", icon: "shield", color: "c-gold", pos: "pos-l1" },
   { label: "Language Test Planning", icon: "lang", color: "c-green", pos: "pos-l2" },
   { label: "Qualification Recognition", icon: "search", color: "c-blue", pos: "pos-l3" },
   { label: "Document Preparation", icon: "doc", color: "c-purple", pos: "pos-l4" },
-  { label: "Blocked Account Guidance", icon: "bank", color: "c-green", pos: "pos-r1" },
+  { label: "Contract & Salary Checks", icon: "money", color: "c-green", pos: "pos-r1" },
   { label: "Job Matching", icon: "brief", color: "c-purple", pos: "pos-r2" },
   { label: "Embassy Appointment Prep", icon: "cal", color: "c-gold", pos: "pos-r3" },
   { label: "Pre-Departure Support", icon: "plane", color: "c-blue", pos: "pos-r4" },

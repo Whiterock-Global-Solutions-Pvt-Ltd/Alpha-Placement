@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { preload } from "react-dom";
-import DestinationLink from "./DestinationLink";
+import { COUNTRIES, COUNTRY_SLUGS } from "@/data/countries";
 import { ALPHA_PATH, LOOP_PATH } from "./alphaPaths";
 
-/* Hero and key stats. About and values are on the About page (components/About.tsx). */
+/* Hero, with a sliding strip of country key figures at the bottom (also shown in each Destinations tab). About and values are on the About page (components/About.tsx). */
 
 /* Hero: built around the real α from the logo, as vectors so the edges stay sharp at any size.
    ALPHA_PATH is the α outline traced from the logo; alpha-colour.webp holds its blue-to-cyan colours.
@@ -24,13 +25,12 @@ export function Hero() {
     <section className="alpha-hero">
       <div className="container alpha-grid">
         <div className="alpha-text">
-          <p className="alpha-kicker"><span>α</span> Alpha Placement · UK · Sri Lanka · India</p>
+          <p className="alpha-kicker"><span>α</span> Alpha Placement · UK · Sri Lanka</p>
           <h1>
             Your path abroad, guided by experts <span className="grad">you can trust.</span>
           </h1>
           <p className="lead">
-            Honest visa consultancy, overseas education guidance and ethical recruitment for Germany, Ireland and
-            the Netherlands, with clear advice on eligibility, costs and timelines before you decide.
+            Honest visa consultancy and ethical recruitment for skilled workers, professionals and employers, with clear advice on eligibility, costs and timelines before you decide.
           </p>
           <div className="hero-actions">
             <a href="#contact" className="btn btn-primary">Book a Free Assessment</a>
@@ -38,13 +38,13 @@ export function Hero() {
           </div>
           <ul className="hero-trust">
             <li>No false guarantees</li>
-            <li>Genuine employers &amp; universities</li>
-            <li>Transparent fees</li>
+            <li>Genuine employers</li>
+            <li>No hidden fees</li>
           </ul>
         </div>
 
         <div className="alpha-art">
-          <svg className="alpha-svg" viewBox="0 0 1460 1080" role="img" aria-label="Smiling university students, framed by the Alpha Placement α">
+          <svg className="alpha-svg" viewBox="0 0 1460 1080" role="img" aria-label="Smiling young people, framed by the Alpha Placement α">
             <defs>
               <clipPath id="alpha-loop-clip"><path d={LOOP_PATH} /></clipPath>
               <clipPath id="alpha-shape-clip"><path d={ALPHA_PATH} /></clipPath>
@@ -64,26 +64,37 @@ export function Hero() {
               <image href="/assets/images/alpha/alpha-colour.webp" width="1460" height="1080" clipPath="url(#alpha-shape-clip)" />
             </g>
           </svg>
-          <div className="alpha-chips">
-            <DestinationLink to="germany" className="orbit-chip chip-de"><span className="flag flag-de"></span>Germany</DestinationLink>
-            <DestinationLink to="ireland" className="orbit-chip chip-ie"><span className="flag flag-ie"></span>Ireland</DestinationLink>
-            <DestinationLink to="netherlands" className="orbit-chip chip-nl"><span className="flag flag-nl"></span>Netherlands</DestinationLink>
-          </div>
         </div>
       </div>
+      <CountryTicker />
     </section>
   );
 }
 
-export function Stats() {
+/* Country ticker: flag and name of each destination, linking to its guide (data/countries.ts).
+   One set is 4 rounds of the countries, wide enough to fill the screen. The set is drawn twice so the strip
+   loops without a gap; only the very first round is read by screen readers and reachable by keyboard. */
+const ROUNDS = 4;
+
+function CountryTicker() {
   return (
-    <section className="stats">
-      <div className="container stats-grid">
-        <div className="stat"><strong>157</strong><span>shortage occupation groups in Germany (2025 analysis)</span></div>
-        <div className="stat"><strong>€0</strong><span>general tuition at most German public universities</span></div>
-        <div className="stat"><strong>18&nbsp;months</strong><span>post-study job search permit in Germany</span></div>
-        <div className="stat"><strong>3</strong><span>European destinations, one trusted advisor</span></div>
+    <div className="hero-ticker" aria-label="Our destinations">
+      <div className="ticker-track">
+        {Array.from({ length: ROUNDS * 2 }, (_, round) =>
+          COUNTRY_SLUGS.map((slug) => (
+            <Link
+              key={`${round}-${slug}`}
+              href={`/destinations/${slug}`}
+              className="ticker-card"
+              aria-hidden={round > 0 || undefined}
+              tabIndex={round > 0 ? -1 : undefined}
+            >
+              <span className={`flag ${COUNTRIES[slug].flag}`}></span>
+              {COUNTRIES[slug].name}
+            </Link>
+          )),
+        )}
       </div>
-    </section>
+    </div>
   );
 }

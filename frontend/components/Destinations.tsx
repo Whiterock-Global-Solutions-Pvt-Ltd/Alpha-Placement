@@ -73,7 +73,10 @@ const COUNTRIES: Country[] = [
   },
 ];
 
-export default function Destinations() {
+type Stat = { value: string; label: string };
+
+/* stats: each country's key figures from data/countries.ts, passed in by app/page.tsx so the full guide data stays on the server. */
+export default function Destinations({ stats }: { stats: Record<Destination, Stat[]> }) {
   const [active, setActive] = useState<Destination>("germany");
 
   // Open the tab another section asked for, or the one in the URL hash
@@ -112,6 +115,14 @@ export default function Destinations() {
 
         {COUNTRIES.map((c) => (
           <div key={c.id} className={`tab-panel${active === c.id ? " active" : ""}`} id={c.id} role="tabpanel" hidden={active !== c.id}>
+            <div className="dest-stats">
+              {stats[c.id].map((st) => (
+                <div className="dest-stat" key={st.label}>
+                  <strong>{st.value}</strong>
+                  <span>{st.label}</span>
+                </div>
+              ))}
+            </div>
             <div className="dest-grid">
               <div>
                 <h3>{c.heading}</h3>

@@ -1,9 +1,10 @@
 import Header from "@/components/Header";
-import { Hero, Stats } from "@/components/Intro";
+import { Hero } from "@/components/Intro";
+import { COUNTRIES } from "@/data/countries";
 import Services from "@/components/Services";
 import Destinations from "@/components/Destinations";
-import { Students, Employers } from "@/components/Split";
-import { Study, Process } from "@/components/Study";
+import { Employers } from "@/components/Split";
+import { Process } from "@/components/Study";
 import Jobs from "@/components/Jobs";
 import Insights from "@/components/Insights";
 import { Faq, Contact } from "@/components/Contact";
@@ -15,11 +16,10 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Stats />
+        <Destinations
+          stats={{ germany: COUNTRIES.germany.stats, ireland: COUNTRIES.ireland.stats, netherlands: COUNTRIES.netherlands.stats }}
+        />
         <Services />
-        <Destinations />
-        <Students />
-        <Study />
         <Process />
         <Jobs />
         <Employers />

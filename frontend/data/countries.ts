@@ -14,7 +14,7 @@ export type CountryRoute = {
   figureNote: string;
   forWho: string;
   points: string[];
-  tag: "Study" | "Work" | "Job search" | "Visa" | "Other";
+  tag: "Work" | "Job search" | "Visa" | "Other";
 };
 
 export type Country = {
@@ -48,15 +48,15 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
     slug: "germany",
     name: "Germany",
     flag: "flag-de",
-    title: "Germany: Study, Skilled Work & Visa Guide",
+    title: "Germany: Skilled Work & Visa Guide",
     metaDescription:
-      "Germany guide for Sri Lankan students and skilled workers: student visa, EU Blue Card, skilled worker visa, Opportunity Card, 2026 figures, documents and the Colombo application process.",
+      "Germany guide for Sri Lankan skilled workers and professionals: EU Blue Card, skilled worker visa, Opportunity Card, 2026 figures, documents and the Colombo application process.",
     headline: ["Build your future in", "Germany."],
     lead:
-      "Europe's largest economy needs qualified people in healthcare, trades, engineering and IT, and its public universities charge no general tuition fees. We help you find the legal route that fits your qualifications.",
-    photos: { main: "insight-2.jpg", small: "employer-person.jpg" },
-    badge: { title: "6 legal routes", text: "Study, work and job search" },
-    chips: [["cap", "Low or no tuition"], ["brief", "157 shortage groups"], ["visa", "Apply in Colombo"]],
+      "Europe's largest economy needs qualified people in healthcare, trades, engineering and IT. We help you find the legal route that fits your qualifications.",
+    photos: { main: "insight-1.jpg", small: "employer-person.jpg" },
+    badge: { title: "5 legal routes", text: "Work and job search" },
+    chips: [["money", "€50,700 Blue Card"], ["brief", "157 shortage groups"], ["visa", "Apply in Colombo"]],
     stats: [
       { value: "157", label: "occupation groups with shortages (Federal Employment Agency, 2025 analysis)" },
       { value: "33,980", label: "job listings on Make it in Germany (8 December 2026 snapshot)" },
@@ -66,31 +66,17 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
     overview: {
       heading: "A skilled-worker country, not an unskilled-labour market",
       text: [
-        "Under the Skilled Immigration Act (Fachkräfteeinwanderungsgesetz), Germany offers several routes for qualified professionals, vocational workers and students. The right route depends on your qualification, job offer, occupation, salary and recognition.",
+        "Under the Skilled Immigration Act (Fachkräfteeinwanderungsgesetz), Germany offers several routes for qualified professionals and vocational workers. The right route depends on your qualification, job offer, occupation, salary and recognition.",
         "Shortages are concentrated in skilled and regulated roles. Germany is not short of workers in every occupation, and some labourer, cleaner and customer-service groups have a surplus, so we focus on verifiable qualifications and genuine qualified vacancies.",
       ],
       facts: [
         ["Apply from", "German Embassy Colombo, via the Consular Services Portal"],
-        ["Key law", "Residence Act §§16b, 18a, 18b, 18g, 20a, 16d"],
-        ["Languages", "German for most jobs; English for many Master's and IT roles"],
+        ["Key law", "Residence Act §§18a, 18b, 18g, 20a, 16d"],
+        ["Languages", "German for most jobs; English for many IT roles"],
         ["Check first", "Recognition Finder and anabin / ZAB for your qualification"],
       ],
     },
     routes: [
-      {
-        name: "Student Visa",
-        law: "§16b",
-        figure: "€11,904",
-        figureNote: "per year in a blocked account",
-        forWho: "Students admitted to a recognised German university or Studienkolleg.",
-        points: [
-          "Conditional or unconditional admission letter",
-          "€992 a month released from the blocked account after arrival, or a scholarship or sponsor declaration",
-          "Language certificate the programme asks for",
-          "Work up to 140 full or 280 half days a year",
-        ],
-        tag: "Study",
-      },
       {
         name: "EU Blue Card",
         law: "§18g",
@@ -184,10 +170,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
       title: "Costs and figures for 2026",
       intro: "Plan your budget early. Most delays come from funds that are not ready when the appointment comes.",
       rows: [
-        ["Student blocked account (Sperrkonto)", "€11,904 a year (€992 a month)"],
-        ["Tuition at most public universities", "No general fees for standard Bachelor's and Master's"],
-        ["Baden-Württemberg public universities", "€1,500 a semester for non-EU students"],
-        ["Semester contribution", "€70 to €430 a semester"],
         ["Living costs", "About €900 to €1,200 a month"],
         ["National visa fee", "Generally €75"],
         ["Opportunity Card funds", "€1,091 net a month"],
@@ -208,18 +190,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
           ["After arrival", "Register your address, activate your residence permit and arrange health insurance."],
         ],
       },
-      {
-        title: "Study route",
-        icon: "cap",
-        steps: [
-          ["Academic assessment", "O/L, A/L or Bachelor's transcripts checked against German entry rules."],
-          ["Course shortlist", "Accredited programmes chosen through DAAD and uni-assist."],
-          ["Language preparation", "IELTS, TOEFL, TestDaF or Goethe exams as required."],
-          ["Apply and receive admission", "Applications sent directly or through uni-assist before deadlines."],
-          ["Blocked account & insurance", "Open your Sperrkonto (€11,904) and arrange health insurance."],
-          ["Colombo visa & arrival", "Two sets of attested documents, then enrolment, address registration and §16b permit."],
-        ],
-      },
     ],
     documents: [
       {
@@ -234,18 +204,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
           "Employer declaration of employment, German address and health insurance evidence",
         ],
       },
-      {
-        title: "For a student visa",
-        items: [
-          "Passport valid for at least 6 months, plus copies of used pages",
-          "Visa application form, signed declaration and three biometric photos",
-          "University admission letter",
-          "O/L and A/L certificates authenticated by the Sri Lankan ministry",
-          "Language certificate, CV and motivation letter",
-          "Blocked account confirmation, scholarship or sponsor declaration",
-          "Health insurance and two identical sets of copies",
-        ],
-      },
     ],
     checks: {
       title: "Language levels to plan for",
@@ -254,16 +212,11 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
         ["German A2", "Recognition partnership (§16d)"],
         ["German B1", "Vocational and customer-facing jobs"],
         ["German B2", "Healthcare roles and many recognitions"],
-        ["German B1 to B2", "Entry to Studienkolleg"],
-        ["German B2 to C1", "German-taught degrees (TestDaF, DSH, Goethe, telc)"],
-        ["IELTS or TOEFL", "English-taught degrees"],
       ],
       note: "English-only jobs exist, but do not assume English is enough for patient-facing, regulated or public-facing work.",
     },
     faq: [
-      ["Are my A/L results enough to study in Germany?", "It depends on your subject stream, grades and any university credits, checked through anabin and university rules. Some students get direct admission; others first complete a two-semester Studienkolleg ending with the Feststellungsprüfung exam."],
-      ["Can I work while I study?", "Yes. Non-EU students can work up to 140 full days or 280 half days a year. Part-time income helps with living costs but cannot replace the blocked account needed for the visa."],
-      ["What happens after I graduate?", "You can apply for an 18-month permit to look for a job that matches your degree. A qualified job lets you move to a Skilled Worker permit or EU Blue Card, and German graduates may apply to settle after more than two years of qualified work."],
+      ["How long does the visa take?", "The German Embassy Colombo says long-stay visa decisions generally take around three months after your appointment. Recognition, language and finding a job can take longer, so start early."],
       ["Does a shortage occupation guarantee a visa?", "No. A shortage label is not a job offer. You still need the right qualification, recognition, a genuine qualified job and the correct salary for your route."],
       ["Can I go to Germany for unskilled work?", "Generally no. Auxiliary or unskilled tasks alone do not meet the qualified-employment test, so we do not recruit for general labour roles."],
       ["Do I have to use an agent?", "No. The German Embassy Colombo says visa agents are not affiliated with it and you do not need one to apply. We offer transparent consultancy support and never claim embassy links or guaranteed approval."],
@@ -443,20 +396,20 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
     slug: "netherlands",
     name: "Netherlands",
     flag: "flag-nl",
-    title: "Netherlands: Highly Skilled Migrant, Study & Work Guide",
+    title: "Netherlands: Highly Skilled Migrant & Work Guide",
     metaDescription:
-      "Netherlands guide for Sri Lankan professionals, skilled workers and students: Highly Skilled Migrant and EU Blue Card routes, 2026 salary thresholds, student permits, regions and the step-by-step process.",
+      "Netherlands guide for Sri Lankan professionals and skilled workers: Highly Skilled Migrant and EU Blue Card routes, 2026 salary thresholds, regions and the step-by-step process.",
     headline: ["Grow your career in", "the Netherlands."],
     lead:
-      "Dutch employers still struggle to fill roles in ICT, engineering, healthcare and technical trades. Here the Dutch employer, or your university, applies for your residence permit.",
+      "Dutch employers still struggle to fill roles in ICT, engineering, healthcare and technical trades. Here the Dutch employer applies for your residence permit.",
     photos: { main: "insight-4.jpg", small: "insight-1.jpg" },
     badge: { title: "Employer applies", text: "IND-recognised sponsors" },
-    chips: [["search", "ICT & engineering"], ["cap", "English-taught degrees"], ["shield", "Recognised sponsors"]],
+    chips: [["search", "ICT & engineering"], ["lang", "English in ICT roles"], ["shield", "Recognised sponsors"]],
     stats: [
       { value: "€5,942", label: "Highly Skilled Migrant gross monthly salary, age 30+ (2026)" },
       { value: "€4,357", label: "Highly Skilled Migrant gross monthly salary, under 30 (2026)" },
       { value: "€3,122", label: "reduced salary criterion for eligible applicants (2026)" },
-      { value: "16 hrs", label: "a week students can work, or full-time in June to August" },
+      { value: "Employer", label: "files the work-based permit application, not the recruiter" },
     ],
     overview: {
       heading: "A high-skill market with clear employer responsibility",
@@ -467,7 +420,7 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
       facts: [
         ["Residence permits", "IND (Immigration and Naturalisation Service)"],
         ["Work permits", "UWV (Employee Insurance Agency)"],
-        ["Language", "English in ICT and many degrees; Dutch for healthcare"],
+        ["Language", "English in ICT and engineering; Dutch for healthcare"],
         ["Check first", "IND public register of recognised sponsors"],
       ],
     },
@@ -510,24 +463,11 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
         tag: "Work",
       },
       {
-        name: "Student Residence Permit",
-        figure: "16 hrs / week",
-        figureNote: "work allowed during studies",
-        forWho: "Students admitted to an IND-recognised institution.",
-        points: [
-          "The institution acts as sponsor and applies for the permit",
-          "Proof of sufficient funds and academic admission",
-          "Full-time work allowed in June, July and August",
-          "Employer generally needs a TWV work permit",
-        ],
-        tag: "Study",
-      },
-      {
         name: "TWV Work Permit",
         figure: "Under 3 months",
         figureNote: "employer applies through UWV",
         forWho: "Short-term work and certain exceptions.",
-        points: ["Applied for by the employer through UWV", "Also used for student part-time work"],
+        points: ["Applied for by the employer through UWV", "Used for short assignments and specific exceptions"],
         tag: "Work",
       },
       {
@@ -546,7 +486,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
       { icon: "heart", title: "Healthcare", roles: "Registered nurses, specialist care staff, physiotherapists, allied health professionals", note: "Recognition & Dutch needed" },
       { icon: "plane", title: "Transport & Logistics", roles: "Truck drivers, logistics and supply chain operations", note: "Licence & Code 95 checks" },
       { icon: "chart", title: "Finance & Business", roles: "Accounting, financial analysis, business and data analysts, project managers" },
-      { icon: "cap", title: "Study Areas", roles: "IT, computer science, engineering, business, data analytics, supply chain, finance, AI" },
     ],
     sectorNote:
       "A vacancy does not mean an international applicant qualifies for a permit. Employer sponsorship, salary thresholds, recognition and labour-market rules all apply.",
@@ -567,7 +506,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
         ["Highly Skilled Migrant, below 30", "€4,357 a month"],
         ["Reduced salary criterion (eligible applicants)", "€3,122 a month"],
         ["EU Blue Card", "Separate IND income threshold"],
-        ["Student work", "16 hrs a week, or full-time in June to August"],
       ],
       note: "IND thresholds are revised periodically. We always use the IND required amounts table for the date the employer files.",
     },
@@ -584,18 +522,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
           ["Arrival", "Municipal registration and BSN, health insurance, residence document and safe housing."],
         ],
       },
-      {
-        title: "Study route",
-        icon: "cap",
-        steps: [
-          ["University & course selection", "Programmes at institutions recognised by the IND."],
-          ["Admission application", "Applications, academic document verification and English requirements."],
-          ["Financial planning", "Tuition and living-cost budget and proof of funds."],
-          ["Residence permit", "Your institution, as sponsor, applies for the student permit and MVV where needed."],
-          ["Accommodation", "Realistic housing guidance, since Dutch housing is in short supply."],
-          ["Pre-departure", "Travel briefing and arrival checklist."],
-        ],
-      },
     ],
     documents: [
       {
@@ -606,7 +532,6 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
           "Work history, references and experience letters",
           "Certified translations or legalisation where required",
           "Recognition or registration and a language plan for regulated roles",
-          "Proof of funds for students",
           "Whether your route needs an MVV entry visa",
         ],
       },
@@ -614,20 +539,18 @@ export const COUNTRIES: Record<CountrySlug, Country> = {
     checks: {
       title: "Who does what",
       rows: [
-        ["IND", "Residence permits, Highly Skilled Migrant and student permits"],
+        ["IND", "Residence permits, including Highly Skilled Migrant permits"],
         ["UWV", "Work permits (TWV) and labour-market information"],
-        ["Recognised sponsor", "Employer or university registered with the IND"],
+        ["Recognised sponsor", "Employer registered with the IND"],
         ["Your employer", "Files the work-based permit application"],
-        ["Your university", "Files the student residence permit"],
         ["Alpha Placement", "Guidance, screening and document coordination"],
       ],
       note: "Being a recognised sponsor does not mean an employer has vacancies or will recruit from overseas. We confirm every vacancy directly.",
     },
     faq: [
-      ["Who applies for my Dutch permit?", "For work, the Dutch employer normally applies to the IND. For study, your recognised university or college applies. We prepare and check your documents, but we never file or guarantee the decision."],
+      ["Who applies for my Dutch permit?", "The Dutch employer normally applies to the IND. We prepare and check your documents, but we never file or guarantee the decision."],
       ["Does holiday allowance count towards the salary threshold?", "No. The 2026 Highly Skilled Migrant figures (€5,942 for age 30+ and €4,357 under 30) exclude holiday allowance."],
-      ["Do I need to speak Dutch?", "Many ICT and engineering roles, and many degrees, use English. Healthcare and other regulated roles usually need Dutch and professional registration."],
-      ["Can I work while studying in the Netherlands?", "Generally up to 16 hours a week during the academic year, or full-time in June, July and August. Your employer usually needs a TWV work permit."],
+      ["Do I need to speak Dutch?", "Many ICT and engineering roles use English. Healthcare and other regulated roles usually need Dutch and professional registration."],
       ["Is there a Dutch shortage list that gives me a visa?", "No. Shortage lists show demand only. Your eligibility depends on the permit route, the employer, the salary and your qualifications."],
       ["Can I go for general labour jobs?", "General labour routes usually need a labour market test, which makes them difficult. We focus on qualified ICT, engineering, technical and healthcare roles."],
     ],
