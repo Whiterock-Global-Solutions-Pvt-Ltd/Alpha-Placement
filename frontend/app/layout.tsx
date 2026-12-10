@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
-import IconSprite from "@/components/IconSprite";
-import ScrollToTop from "@/components/ScrollToTop";
+import IconSprite from "@/components/shared/IconSprite";
+import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
 
 const montserrat = Montserrat({

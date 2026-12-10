@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/Icon";
+import type { IconName } from "@/components/shared/Icon";
 
 /* Content for the country guide pages (app/destinations/[country]/page.tsx).
    Source: Alpha Placement research documents dated 8 December 2026 (Germany skilled worker brochure,
