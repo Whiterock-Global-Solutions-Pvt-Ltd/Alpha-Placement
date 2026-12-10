@@ -94,7 +94,6 @@ const AREAS: Area[] = [
       "CV and LinkedIn profile written for European employers",
       "Introductions to recognised sponsor employers",
       "Opportunity Card (Germany) job-search planning",
-      "Family move guidance where the route allows it",
     ],
     href: "/#destinations",
     cta: "Compare destinations",

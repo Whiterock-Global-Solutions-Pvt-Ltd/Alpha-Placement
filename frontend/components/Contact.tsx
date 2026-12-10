@@ -85,7 +85,7 @@ export function Contact() {
           <ul className="contact-info">
             {/* TODO: replace placeholders with real contact details */}
             <li><b>Main office:</b> [Office address], United Kingdom</li>
-            <li><b>Corporate offices:</b> [Office address], Sri Lanka · [Office address], India</li>
+            <li><b>Corporate office:</b> [Office address], Sri Lanka</li>
             <li><b>Phone / WhatsApp:</b> [+94 XX XXX XXXX]</li>
             <li><b>Email:</b> [info@yourdomain.com]</li>
             <li><b>Hours:</b> [Mon–Fri 9:00–17:00, Sat 9:00–13:00]</li>

@@ -26,17 +26,17 @@ export function AboutHero() {
           </h1>
           <p className="lead hero-in" style={delay(0.35)}>
             An international visa consultancy and placement service with its main office in the United Kingdom and
-            corporate offices in Sri Lanka and India, helping skilled workers,
-            professionals and families build their future in Germany, Ireland and the Netherlands.
+            a corporate office in Sri Lanka, helping skilled workers
+            and professionals build their future in Germany, Ireland and the Netherlands.
           </p>
         </div>
 
         <div className="hero-collage" aria-hidden="true">
           <div className="collage-main">
-            <Image src={`${PHOTOS}/hero-students.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
+            <Image src={`${PHOTOS}/insight-1.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
           </div>
           <div className="collage-small">
-            <Image src={`${PHOTOS}/students-group.jpg`} alt="" fill sizes="220px" />
+            <Image src={`${PHOTOS}/employer-person.jpg`} alt="" fill sizes="220px" />
           </div>
           <div className="collage-badge">
             <span className="flags">
@@ -61,9 +61,9 @@ export function About() {
             <h2>Every international journey is an important life decision.</h2>
             <p>
               Alpha Placement is an international visa consultancy and placement service dedicated to helping
-              skilled workers, professionals and families access opportunities abroad. Through personalised guidance,
+              skilled workers and professionals access opportunities abroad. Through personalised guidance,
               transparent processes and ethical recruitment practices, we support our clients throughout their journey
-              towards international employment and travel.
+              towards international employment.
             </p>
             <p>
               We make sure you understand your options, eligibility, costs, requirements and likely outcomes{" "}
@@ -71,8 +71,8 @@ export function About() {
             </p>
           </div>
           <div className="about-photo" data-reveal style={delay(0.15)}>
-            <Image src={`${PHOTOS}/insight-1.jpg`} alt="Consultant giving personalised advice" fill sizes="(max-width: 900px) 90vw, 560px" />
-            <span className="about-photo-tag"><Icon name="pin" />UK · Sri Lanka · India</span>
+            <Image src={`${PHOTOS}/employer-team.jpg`} alt="Consultant meeting a client" fill sizes="(max-width: 900px) 90vw, 560px" />
+            <span className="about-photo-tag"><Icon name="pin" />UK · Sri Lanka</span>
           </div>
         </div>
         <div className="vm-cards">
@@ -131,8 +131,7 @@ export function BrandPromise() {
 
 const OFFICES = [
   { country: "United Kingdom", role: "Main Office", text: "Our head office and the centre of our international operations." },
-  { country: "Sri Lanka", role: "Corporate Office", text: "Supporting skilled workers, professionals and families in Sri Lanka." },
-  { country: "India", role: "Corporate Office", text: "Supporting skilled workers, professionals and families in India." },
+  { country: "Sri Lanka", role: "Corporate Office", text: "Supporting skilled workers and professionals in Sri Lanka." },
 ];
 
 export function Offices() {
@@ -143,7 +142,7 @@ export function Offices() {
           <p className="eyebrow">Our Offices</p>
           <h2>A global team, close to you</h2>
           <p className="section-sub">
-            Our main office is in the United Kingdom, with corporate offices in Sri Lanka and India.
+            Our main office is in the United Kingdom, with a corporate office in Sri Lanka.
           </p>
         </div>
         <div className="office-grid">
@@ -185,7 +184,6 @@ export function Values() {
 
 const AUDIENCES: { icon: IconName; img: string; alt: string; title: string; text: string; href: string; cta: string }[] = [
   { icon: "brief", img: "employer-person.jpg", alt: "Skilled worker in safety gear", title: "Professionals", text: "Guidance on skilled work routes, qualification recognition and genuine job opportunities abroad.", href: "/#jobs", cta: "Browse jobs" },
-  { icon: "users", img: "students-group.jpg", alt: "Two people planning together at a laptop", title: "Families", text: "Realistic advice when a move abroad affects the whole family: visa guidance, documents and pre-departure support.", href: "/services", cta: "Our services" },
   { icon: "shield", img: "employer-team.jpg", alt: "Employer shaking hands with a candidate", title: "Employers", text: "Screened, qualified candidates from Sri Lanka and South India, recruited ethically and compliantly.", href: "/#employers", cta: "Hire with us" },
 ];
 

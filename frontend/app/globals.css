@@ -206,7 +206,7 @@ p { margin: 0 0 1em; }
 .vm-photo { position: relative; height: 200px; border-radius: var(--radius); overflow: hidden; }
 
 /* Offices */
-.office-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.office-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 860px; margin-inline: auto; }
 .office { position: relative; background: var(--white); padding: 30px 28px; border-radius: var(--radius); box-shadow: var(--shadow); border-top: 4px solid var(--cyan); transition: transform .25s; }
 .office-main { border-top-color: var(--blue); }
 .reveal-ready .office[data-reveal].in:hover, .office:hover { transform: translateY(-5px); transition-delay: 0s; }
@@ -217,7 +217,7 @@ p { margin: 0 0 1em; }
 .office p { color: var(--muted); margin: 0; font-size: .95rem; }
 
 /* Who we help */
-.audience-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.audience-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 860px; margin-inline: auto; }
 .audience { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--white); transition: box-shadow .25s, transform .25s; }
 .audience:hover { box-shadow: var(--shadow); transform: translateY(-6px); }
 .audience-img { position: relative; height: 170px; }
