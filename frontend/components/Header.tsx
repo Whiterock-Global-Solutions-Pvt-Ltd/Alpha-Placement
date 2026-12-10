@@ -7,8 +7,8 @@ import Link from "next/link";
 const LINKS = [
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
+  { href: "/jobs", label: "Jobs" },
   { href: "/#destinations", label: "Destinations" },
-  { href: "/#jobs", label: "Jobs" },
   { href: "/#insights", label: "Guides" },
   { href: "/#faq", label: "FAQ" },
 ];

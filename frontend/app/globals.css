@@ -792,6 +792,20 @@ details p { padding: 0 22px 18px; margin: 0; color: var(--muted); }
 .pill-dark.saved .ic { fill: #ff5a7a; stroke: #ff5a7a; }
 .show-more { justify-self: center; background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
 .show-more:hover { background: var(--navy); color: var(--white); }
+/* Home page job preview (JobsPreview): three cards side by side and a link to the Jobs page */
+.jobs-preview .job-list { grid-template-columns: repeat(3, 1fr); }
+.jobs-preview .job-card { display: flex; flex-direction: column; padding: 30px 26px; }
+.jobs-preview .job-card h3 { padding-right: 76px; }
+.jobs-preview .job-meta { gap: 8px 18px; font-size: .9rem; }
+.jobs-preview .job-card ul { flex: 1; }
+.jobs-preview .job-actions { justify-content: flex-start; gap: 10px; }
+.jobs-preview .job-actions .pill-btn { padding: 12px 20px; font-size: .9rem; }
+.jobs-preview-more { display: flex; justify-content: center; margin-top: 34px; }
+.jobs-preview-more .ic { width: 18px; height: 18px; }
+@media (max-width: 1000px) { .jobs-preview .job-list { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .jobs-preview .job-list { grid-template-columns: 1fr; } }
+/* Jobs page: how applying works, four steps in a row */
+.apply-steps { grid-template-columns: repeat(4, 1fr); }
 .no-jobs { background: var(--white); border: 1px dashed var(--line); padding: 40px; text-align: center; color: var(--muted); }
 
 /* ===== Insights carousel ===== */

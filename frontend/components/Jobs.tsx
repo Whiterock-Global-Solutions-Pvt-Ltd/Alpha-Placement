@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Icon from "./Icon";
 import { enquire } from "./events";
 import { JOBS, type Job } from "@/data/jobs";
 
-/* Filter sidebar + job cards. Edit the job list in data/jobs.ts */
+/* Job listings. Edit the job list in data/jobs.ts
+   - Jobs (default): the full list with filters, on the Jobs page (app/jobs/page.tsx)
+   - JobsPreview: the first few jobs and a link to the Jobs page, on the home page
+   "Enquire Now" fills in the contact form on the same page (both pages have one). */
 
 const FILTERS = [
   { key: "country", label: "Country", open: true },
@@ -15,19 +19,17 @@ const FILTERS = [
 type FilterKey = (typeof FILTERS)[number]["key"];
 type Sort = "relevance" | "country" | "title";
 
-const PAGE_SIZE = 4; // jobs shown before "Show all"
+const PAGE_SIZE = 6; // jobs shown on the Jobs page before "Show all"
+const PREVIEW_SIZE = 3; // jobs shown on the home page
 const STORAGE_KEY = "ap-saved-jobs";
 const EMPTY: Record<FilterKey, string[]> = { country: [], sector: [], route: [] };
 
 const jobId = (job: Job) => `${job.title}|${job.location}`;
 
-export default function Jobs() {
-  const [selected, setSelected] = useState(EMPTY);
-  const [sort, setSort] = useState<Sort>("relevance");
-  const [showAll, setShowAll] = useState(false);
+/** Saved jobs are kept in the browser, so they match on both pages. */
+function useSavedJobs() {
   const [saved, setSaved] = useState<Set<string>>(new Set());
 
-  // Saved jobs are kept in the browser
   useEffect(() => {
     try {
       setSaved(new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")));
@@ -35,6 +37,50 @@ export default function Jobs() {
       /* ignore bad data */
     }
   }, []);
+
+  function toggle(id: string) {
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+      return next;
+    });
+  }
+
+  return { saved, toggle };
+}
+
+function JobCard({ job, isSaved, onToggleSave }: { job: Job; isSaved: boolean; onToggleSave: () => void }) {
+  return (
+    <article className="job-card">
+      <span className="job-badge">Example</span>
+      <h3>{job.title}</h3>
+      <div className="job-meta">
+        <span><Icon name="pin" />{job.location}</span>
+        <span><Icon name="clock" />{job.contract}</span>
+        <span><Icon name="money" />{job.salary}</span>
+        <span><Icon name="visa" />{job.route}</span>
+      </div>
+      <p>{job.desc}</p>
+      <ul>{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
+      <div className="job-actions">
+        <button type="button" className={`pill-btn pill-dark${isSaved ? " saved" : ""}`} aria-pressed={isSaved} onClick={onToggleSave}>
+          <Icon name="heart" />{isSaved ? "Saved" : "Save Job"}
+        </button>
+        <button type="button" className="pill-btn pill-blue" onClick={() => enquire(`${job.title} (${job.location})`)}>
+          Enquire Now <Icon name="arrow" />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export default function Jobs() {
+  const [selected, setSelected] = useState(EMPTY);
+  const [sort, setSort] = useState<Sort>("relevance");
+  const [showAll, setShowAll] = useState(false);
+  const { saved, toggle } = useSavedJobs();
 
   const options = useMemo(
     () =>
@@ -61,16 +107,6 @@ export default function Jobs() {
       ...s,
       [key]: s[key].includes(value) ? s[key].filter((v) => v !== value) : [...s[key], value],
     }));
-  }
-
-  function toggleSaved(id: string) {
-    setSaved((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
-      return next;
-    });
   }
 
   return (
@@ -124,29 +160,7 @@ export default function Jobs() {
             )}
             {visible.map((job) => {
               const id = jobId(job);
-              const isSaved = saved.has(id);
-              return (
-                <article className="job-card" key={id}>
-                  <span className="job-badge">Example</span>
-                  <h3>{job.title}</h3>
-                  <div className="job-meta">
-                    <span><Icon name="pin" />{job.location}</span>
-                    <span><Icon name="clock" />{job.contract}</span>
-                    <span><Icon name="money" />{job.salary}</span>
-                    <span><Icon name="visa" />{job.route}</span>
-                  </div>
-                  <p>{job.desc}</p>
-                  <ul>{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                  <div className="job-actions">
-                    <button type="button" className={`pill-btn pill-dark${isSaved ? " saved" : ""}`} aria-pressed={isSaved} onClick={() => toggleSaved(id)}>
-                      <Icon name="heart" />{isSaved ? "Saved" : "Save Job"}
-                    </button>
-                    <button type="button" className="pill-btn pill-blue" onClick={() => enquire(`${job.title} (${job.location})`)}>
-                      Enquire Now <Icon name="arrow" />
-                    </button>
-                  </div>
-                </article>
-              );
+              return <JobCard key={id} job={job} isSaved={saved.has(id)} onToggleSave={() => toggle(id)} />;
             })}
             {list.length > visible.length && (
               <button type="button" className="pill-btn show-more" onClick={() => setShowAll(true)}>
@@ -154,6 +168,39 @@ export default function Jobs() {
               </button>
             )}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function JobsPreview() {
+  const { saved, toggle } = useSavedJobs();
+
+  return (
+    <section className="section section-tint jobs-preview" id="jobs">
+      <div className="container">
+        <div className="jobs-head">
+          <div>
+            <p className="eyebrow">Opportunities</p>
+            <h2>Latest overseas jobs</h2>
+          </div>
+          <Link href="/jobs" className="btn btn-ghost">View all {JOBS.length} jobs</Link>
+        </div>
+
+        <p className="sample-note">Example listings that show the layout. Replace them with verified vacancies before publishing.</p>
+
+        <div className="job-list">
+          {JOBS.slice(0, PREVIEW_SIZE).map((job) => {
+            const id = jobId(job);
+            return <JobCard key={id} job={job} isSaved={saved.has(id)} onToggleSave={() => toggle(id)} />;
+          })}
+        </div>
+
+        <div className="jobs-preview-more">
+          <Link href="/jobs" className="pill-btn show-more">
+            Browse all jobs and filters <Icon name="arrow" />
+          </Link>
         </div>
       </div>
     </section>

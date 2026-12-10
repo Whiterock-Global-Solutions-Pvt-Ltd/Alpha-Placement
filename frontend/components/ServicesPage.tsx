@@ -77,7 +77,7 @@ const AREAS: Area[] = [
       "Interview preparation and contract review support",
       "Visa documentation and pre-departure support",
     ],
-    href: "/#jobs",
+    href: "/jobs",
     cta: "Browse current jobs",
   },
   {
