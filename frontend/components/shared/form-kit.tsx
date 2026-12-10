@@ -12,7 +12,7 @@ import type { FormState } from "@/lib/form";
    saves the data. After an error, the typed values are shown again.
    ===================================================================== */
 
-export type Values = Record<string, string | number | null | undefined>;
+export type Values = Record<string, string | number | boolean | null | undefined>;
 export type V = (name: string) => string;
 type Action = (state: FormState, fd: FormData) => Promise<FormState>;
 

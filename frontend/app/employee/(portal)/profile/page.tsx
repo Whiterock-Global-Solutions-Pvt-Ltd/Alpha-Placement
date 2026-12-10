@@ -2,13 +2,12 @@ import { PageHead } from "@/components/shared/PortalShell";
 import { PasswordForm } from "@/components/shared/form-kit";
 import { EmployeeProfileForm } from "@/components/employee/forms";
 import { requireUser } from "@/lib/auth";
-import { getEmployee } from "@/lib/data/employees";
-import { hasPassword } from "@/lib/data/users";
+import { getMyEmployee } from "@/lib/data/employees";
 
 export default async function EmployeeProfile({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const user = await requireUser("employee");
-  const me = getEmployee(user.id)!;
-  const withPassword = hasPassword(user.id);
+  const me = await getMyEmployee();
+  const withPassword = user.has_password;
   const { welcome } = await searchParams;
 
   return (

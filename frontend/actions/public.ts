@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ApiError } from "@/lib/api";
 import { createEnquiry } from "@/lib/data/enquiries";
 import { isEmail, oneOf, text, type FormState } from "@/lib/form";
 
@@ -30,7 +31,13 @@ export async function sendEnquiry(_: FormState, fd: FormData): Promise<FormState
   if (enquiry.phone.length < 6 && !enquiry.email) return { error: "Please enter a phone number or email so we can reply." };
   if (audience === "employer" && !enquiry.company) return { error: "Please enter your company name." };
 
-  createEnquiry(enquiry);
+  try {
+    await createEnquiry(enquiry);
+  } catch (e) {
+    if (e instanceof ApiError) return { error: e.status === 429 ? "Too many messages. Please try again later." : e.message };
+    throw e;
+  }
   revalidatePath("/admin", "layout");
   return { ok: audience === "employer" ? "Thank you! Our recruitment team will contact you shortly." : thanks };
 }
+

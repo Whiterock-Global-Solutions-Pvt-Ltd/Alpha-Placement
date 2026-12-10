@@ -8,13 +8,15 @@ import { AdminEmployerForm } from "@/components/admin/forms";
 import { requireUser } from "@/lib/auth";
 import { getEmployer } from "@/lib/data/employers";
 import { listJobs } from "@/lib/data/jobs";
+import { listConversations } from "@/lib/data/messages";
+import ThreadList from "@/components/shared/ThreadList";
 import { formatDate } from "@/lib/format";
 
 export default async function AdminEmployer({ params }: { params: Promise<{ id: string }> }) {
   await requireUser("admin");
-  const e = getEmployer(Number((await params).id));
+  const e = await getEmployer(Number((await params).id));
   if (!e) notFound();
-  const jobs = listJobs({ employerId: e.id });
+  const [jobs, threads] = await Promise.all([listJobs({ employerId: e.id }), listConversations({ user: e.id })]);
 
   return (
     <>
@@ -23,6 +25,7 @@ export default async function AdminEmployer({ params }: { params: Promise<{ id: 
         title={e.company}
         sub={<>{e.industry} · hiring in {e.country} · {e.verified ? <Badge status="verified" label="Verified" /> : <Badge status="pending" label="Not verified" />} <Badge status={e.status} /></>}
       >
+        <Link href={`/admin/messages/new?to=${e.id}`} className="btn btn-primary btn-sm">Send message</Link>
         <form action={verifyEmployer}>
           <input type="hidden" name="id" value={e.id} />
           <input type="hidden" name="verified" value={e.verified ? "0" : "1"} />
@@ -44,9 +47,25 @@ export default async function AdminEmployer({ params }: { params: Promise<{ id: 
         <div><dt>Email</dt><dd><a href={`mailto:${e.email}`}>{e.email}</a></dd></div>
         <div><dt>Phone</dt><dd><a href={`tel:${e.phone}`}>{e.phone}</a></dd></div>
         <div><dt>Website</dt><dd>{e.website ? <a href={e.website} target="_blank" rel="noopener noreferrer nofollow">{e.website}</a> : "—"}</dd></div>
+        <div><dt>Company size</dt><dd>{e.company_size ? `${e.company_size} employees` : "—"}</dd></div>
         <div><dt>Joined</dt><dd>{formatDate(e.created_at)}</dd></div>
         <div><dt>Last log-in</dt><dd>{formatDate(e.last_login_at)}</dd></div>
       </dl>
+
+      {e.about && (
+        <section className="panel">
+          <h2>About the company</h2>
+          <p className="prewrap">{e.about}</p>
+        </section>
+      )}
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Messages <span className="count">{threads.length}</span></h2>
+          <Link href={`/admin/messages/new?to=${e.id}`} className="link-arrow">New message</Link>
+        </div>
+        <ThreadList threads={threads} base="/admin/messages" admin hidePerson empty="No messages with this employer yet." />
+      </section>
 
       <section className="panel">
         <h2>Vacancies <span className="count">{jobs.length}</span></h2>

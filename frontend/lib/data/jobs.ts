@@ -1,65 +1,83 @@
 import "server-only";
-import { all, like, one, run } from "../db";
+import { api, apiList, apiOne } from "../api";
 import type { JobStatus } from "../constants";
 
 export type Job = {
   id: number; title: string; country: string; location: string; industry: string; route: string;
   contract: string; salary: string; description: string; requirements: string; headcount: number;
-  status: JobStatus; employer_id: number | null; created_at: string; updated_at: string;
+  status: JobStatus; employer_id: number | null; created_at: string; updated_at: string; published_at: string | null;
   company: string | null; applicants: number;
 };
 
 export type JobInput = Pick<Job, "title" | "country" | "location" | "industry" | "route" | "contract" | "salary" | "description" | "requirements" | "headcount">;
 
-const SELECT = `
-  SELECT j.*, e.company,
-    (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id AND a.status <> 'withdrawn') AS applicants
-  FROM jobs j LEFT JOIN employers e ON e.user_id = j.employer_id`;
+type JobFilter = { status?: string; industry?: string; country?: string; q?: string; employerId?: number };
 
-export function listJobs(f: { status?: string; industry?: string; country?: string; q?: string; employerId?: number } = {}) {
-  const where: string[] = [];
-  const args: (string | number)[] = [];
-  if (f.status) { where.push("j.status = ?"); args.push(f.status); }
-  if (f.industry) { where.push("j.industry = ?"); args.push(f.industry); }
-  if (f.country) { where.push("j.country = ?"); args.push(f.country); }
-  if (f.employerId) { where.push("j.employer_id = ?"); args.push(f.employerId); }
-  if (f.q) {
-    where.push("(j.title LIKE ? ESCAPE '\\' OR j.location LIKE ? ESCAPE '\\' OR e.company LIKE ? ESCAPE '\\')");
-    args.push(like(f.q), like(f.q), like(f.q));
-  }
-  return all<Job>(`${SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY j.created_at DESC, j.id DESC`, ...args);
+/* ----- Admin: every job ----- */
+
+export function listJobs(f: JobFilter = {}) {
+  const { employerId, ...rest } = f;
+  return apiList<Job>("/admin/jobs/", { ...rest, employer: employerId });
 }
 
 export function getJob(id: number) {
-  return one<Job>(`${SELECT} WHERE j.id = ?`, id);
+  return apiOne<Job>(`/admin/jobs/${id}/`);
 }
 
-/** Number of published jobs per industry, for the public Jobs page. */
-export function publishedCountByIndustry(): Record<string, number> {
-  const rows = all<{ industry: string; n: number }>("SELECT industry, COUNT(*) AS n FROM jobs WHERE status = 'published' GROUP BY industry");
-  return Object.fromEntries(rows.map((r) => [r.industry, r.n]));
+export async function createJob(j: JobInput, status: JobStatus, employerId: number | null) {
+  return api<Job>("/admin/jobs/", { method: "POST", body: { ...j, status, employer_id: employerId } });
 }
 
-export function createJob(j: JobInput, status: JobStatus, employerId: number | null) {
-  run(
-    `INSERT INTO jobs (title, country, location, industry, route, contract, salary, description, requirements, headcount, status, employer_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    j.title, j.country, j.location, j.industry, j.route, j.contract, j.salary, j.description, j.requirements, j.headcount, status, employerId
-  );
+export async function updateJob(id: number, j: JobInput, status: JobStatus, employerId: number | null) {
+  await api(`/admin/jobs/${id}/`, { method: "PATCH", body: { ...j, status, employer_id: employerId } });
 }
 
-export function updateJob(id: number, j: JobInput, status: JobStatus, employerId: number | null) {
-  run(
-    `UPDATE jobs SET title = ?, country = ?, location = ?, industry = ?, route = ?, contract = ?, salary = ?, description = ?,
-       requirements = ?, headcount = ?, status = ?, employer_id = ?, updated_at = datetime('now') WHERE id = ?`,
-    j.title, j.country, j.location, j.industry, j.route, j.contract, j.salary, j.description, j.requirements, j.headcount, status, employerId, id
-  );
+export async function setJobStatus(id: number, status: JobStatus) {
+  await api(`/admin/jobs/${id}/`, { method: "PATCH", body: { status } });
 }
 
-export function setJobStatus(id: number, status: JobStatus) {
-  run("UPDATE jobs SET status = ?, updated_at = datetime('now') WHERE id = ?", status, id);
+export async function deleteJob(id: number) {
+  await api(`/admin/jobs/${id}/`, { method: "DELETE" });
 }
 
-export function deleteJob(id: number) {
-  run("DELETE FROM jobs WHERE id = ?", id);
+/* ----- Employees: published jobs ----- */
+
+export function listOpenJobs(f: { industry?: string; country?: string; q?: string } = {}) {
+  return apiList<Job>("/jobs/", f);
+}
+
+/** A published job, or a closed one this employee applied for. */
+export function getOpenJob(id: number) {
+  return apiOne<Job>(`/jobs/${id}/`);
+}
+
+/* ----- Employers: their own vacancies ----- */
+
+export function listMyVacancies() {
+  return apiList<Job>("/employer/vacancies/");
+}
+
+export function getMyVacancy(id: number) {
+  return apiOne<Job>(`/employer/vacancies/${id}/`);
+}
+
+/** New vacancies wait as "pending" until an admin publishes them. */
+export async function createVacancy(j: JobInput) {
+  await api("/employer/vacancies/", { method: "POST", body: j });
+}
+
+export async function closeVacancy(id: number) {
+  await api(`/employer/vacancies/${id}/close/`, { method: "POST" });
+}
+
+/* ----- Public ----- */
+
+/** Number of published jobs per industry, for the public pages. Cached for a minute; {} if the API is down. */
+export async function publishedCountByIndustry(): Promise<Record<string, number>> {
+  try {
+    return await api<Record<string, number>>("/jobs/counts/", { revalidate: 60 });
+  } catch (e) {
+    console.error("Could not load job counts:", e);
+    return {};
+  }
 }

@@ -12,7 +12,7 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
   await requireUser("admin");
   const sp = await searchParams;
   const f = { status: param(sp, "status"), audience: param(sp, "audience") };
-  const list = listEnquiries(f);
+  const list = await listEnquiries(f);
 
   return (
     <>

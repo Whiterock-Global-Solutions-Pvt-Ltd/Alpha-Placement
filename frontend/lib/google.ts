@@ -11,7 +11,6 @@ import { createHash, randomBytes } from "node:crypto";
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -42,10 +41,9 @@ export function startGoogleLogin(origin: string) {
   return { url: url.toString(), state, verifier };
 }
 
-export type GoogleProfile = { sub: string; email: string; email_verified: boolean; name: string };
-
-/** Swap the one-time code from Google for the user's verified profile. Throws on any failure. */
-export async function finishGoogleLogin(origin: string, code: string, verifier: string): Promise<GoogleProfile> {
+/** Swap the one-time code from Google for an ID token. The Django API verifies that token with Google
+    and logs the employee in (or creates the account). Throws on any failure. */
+export async function finishGoogleLogin(origin: string, code: string, verifier: string): Promise<string> {
   const tokenRes = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -60,12 +58,7 @@ export async function finishGoogleLogin(origin: string, code: string, verifier: 
     signal: AbortSignal.timeout(10_000),
   });
   if (!tokenRes.ok) throw new Error(`Google token exchange failed (${tokenRes.status})`);
-  const { access_token } = (await tokenRes.json()) as { access_token?: string };
-  if (!access_token) throw new Error("Google returned no access token");
-
-  const infoRes = await fetch(USERINFO_URL, { headers: { Authorization: `Bearer ${access_token}` }, signal: AbortSignal.timeout(10_000) });
-  if (!infoRes.ok) throw new Error(`Google profile request failed (${infoRes.status})`);
-  const info = (await infoRes.json()) as Partial<GoogleProfile>;
-  if (!info.sub || !info.email) throw new Error("Google profile is missing id or email");
-  return { sub: info.sub, email: info.email.toLowerCase(), email_verified: info.email_verified === true, name: info.name?.trim() || info.email.split("@")[0] };
+  const { id_token } = (await tokenRes.json()) as { id_token?: string };
+  if (!id_token) throw new Error("Google returned no ID token");
+  return id_token;
 }

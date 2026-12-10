@@ -4,14 +4,14 @@ import { Badge, PageHead } from "@/components/shared/PortalShell";
 import { ApplyForm } from "@/components/employee/forms";
 import { JobMeta } from "@/components/employee/JobTile";
 import { requireUser } from "@/lib/auth";
-import { listApplications } from "@/lib/data/applications";
-import { getJob } from "@/lib/data/jobs";
+import { listMyApplications } from "@/lib/data/applications";
+import { getOpenJob } from "@/lib/data/jobs";
 import { formatDate } from "@/lib/format";
 
 export default async function EmployeeJob({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireUser("employee");
-  const job = getJob(Number((await params).id));
-  const application = job ? listApplications({ employeeId: user.id, jobId: job.id })[0] : undefined;
+  await requireUser("employee");
+  const job = await getOpenJob(Number((await params).id));
+  const application = job ? (await listMyApplications({ jobId: job.id }))[0] : undefined;
   // Employees can see a closed job they applied for, but no other unpublished job.
   if (!job || (job.status !== "published" && !application)) notFound();
   const canApply = job.status === "published" && (!application || application.status === "withdrawn");
@@ -45,6 +45,7 @@ export default async function EmployeeJob({ params }: { params: Promise<{ id: st
               <p><Badge status={application.status} /></p>
               <p>Sent {formatDate(application.created_at)}. We will contact you about the next step.</p>
               <Link href="/employee/applications" className="link-arrow">My applications</Link>
+              <p><Link href={`/employee/messages/new?job=${job.id}`} className="link-arrow">Ask us about this job</Link></p>
             </>
           ) : (
             <p>This job is closed.</p>

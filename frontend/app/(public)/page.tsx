@@ -10,14 +10,15 @@ import { Faq, Contact } from "@/components/public/Contact";
 import { COUNTRIES } from "@/data/countries";
 import { publishedCountByIndustry } from "@/lib/data/jobs";
 
-export default function Home() {
+export default async function Home() {
+  const counts = await publishedCountByIndustry();
   return (
     <>
       <Hero />
       <Destinations stats={{ germany: COUNTRIES.germany.stats, ireland: COUNTRIES.ireland.stats, netherlands: COUNTRIES.netherlands.stats }} />
       <Services />
       <Process />
-      <Industries counts={publishedCountByIndustry()} compact />
+      <Industries counts={counts} compact />
       <PortalChooser />
       <Employers />
       <Insights />

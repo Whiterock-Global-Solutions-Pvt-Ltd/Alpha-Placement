@@ -1,36 +1,30 @@
 import "server-only";
 import { cache } from "react";
-import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { one, run } from "./db";
+import { api, ApiError, SESSION_COOKIE } from "./api";
 import type { Role } from "./constants";
 
 /* =====================================================================
    SESSIONS
-   The browser keeps a random token in an httpOnly cookie; the database
-   keeps only its SHA-256 hash. Every protected page AND every server
-   action calls requireUser(role): never rely on the layout alone.
+   Django issues a random session token at log-in (valid 7 days) and
+   stores only its hash. We keep the token in an httpOnly cookie and send
+   it with every API call. Every protected page AND every server action
+   calls requireUser(role): never rely on the layout alone. Django checks
+   the role again on every request.
    ===================================================================== */
 
 export type { Role };
-export type SessionUser = { id: number; role: Role; name: string; email: string };
+export type SessionUser = { id: number; role: Role; name: string; email: string; has_password: boolean; unread_messages: number };
 
-const COOKIE = "ap_session";
-const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-
-const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+const MAX_AGE = 60 * 60 * 24 * 7; // 7 days, same as the backend
 
 export const LOGIN_PATH: Record<Role, string> = { admin: "/admin/login", employee: "/employee/login", employer: "/employer/login" };
 export const HOME_PATH: Record<Role, string> = { admin: "/admin", employee: "/employee", employer: "/employer" };
 
-export async function createSession(userId: number) {
-  const token = randomBytes(32).toString("base64url");
-  run("DELETE FROM sessions WHERE expires_at < ?", Date.now());
-  run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", sha256(token), userId, Date.now() + MAX_AGE * 1000);
-  run("UPDATE users SET last_login_at = datetime('now') WHERE id = ?", userId);
-
-  (await cookies()).set(COOKIE, token, {
+/** Keep the token Django returned after log-in or sign-up. */
+export async function createSession(token: string) {
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -41,25 +35,21 @@ export async function createSession(userId: number) {
 
 export async function destroySession() {
   const store = await cookies();
-  const token = store.get(COOKIE)?.value;
-  if (token) run("DELETE FROM sessions WHERE token_hash = ?", sha256(token));
-  store.delete(COOKIE);
-}
-
-/** End every session of a user, e.g. when an admin suspends the account. */
-export function destroyUserSessions(userId: number) {
-  run("DELETE FROM sessions WHERE user_id = ?", userId);
+  if (store.get(SESSION_COOKIE)) {
+    await api("/auth/logout/", { method: "POST" }).catch(() => undefined);
+  }
+  store.delete(SESSION_COOKIE);
 }
 
 /** The logged-in user, or null. Cached for the length of one request. */
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
-  return one<SessionUser>(
-    `SELECT u.id, u.role, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active'`,
-    sha256(token), Date.now()
-  ) ?? null;
+  if (!(await cookies()).get(SESSION_COOKIE)) return null;
+  try {
+    return await api<SessionUser>("/auth/me/");
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
+    throw e;
+  }
 });
 
 /** The logged-in user with this role; anyone else is sent to that role's login page. */
@@ -69,23 +59,9 @@ export async function requireUser(role: Role): Promise<SessionUser> {
   return user;
 }
 
-/* ----- Login throttling: 5 failed attempts per email per 15 minutes (per server process). ----- */
-const WINDOW = 15 * 60 * 1000;
-const LIMIT = 5;
-const failures = new Map<string, { count: number; first: number }>();
-
-export function isThrottled(email: string) {
-  const f = failures.get(email);
-  if (f && Date.now() - f.first > WINDOW) failures.delete(email);
-  return !!f && Date.now() - f.first <= WINDOW && f.count >= LIMIT;
-}
-
-export function recordFailure(email: string) {
-  const f = failures.get(email);
-  if (!f || Date.now() - f.first > WINDOW) failures.set(email, { count: 1, first: Date.now() });
-  else f.count++;
-}
-
-export function clearFailures(email: string) {
-  failures.delete(email);
+/** The logged-in employee or employer (pages shared by both portals). */
+export async function requirePortalUser(): Promise<SessionUser & { role: "employee" | "employer" }> {
+  const user = await getCurrentUser();
+  if (!user || user.role === "admin") redirect("/portal");
+  return user as SessionUser & { role: "employee" | "employer" };
 }

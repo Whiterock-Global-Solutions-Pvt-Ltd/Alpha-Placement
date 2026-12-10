@@ -3,12 +3,12 @@ import { withdrawApplication } from "@/actions/employee";
 import { Badge, PageHead } from "@/components/shared/PortalShell";
 import { ConfirmButton } from "@/components/shared/PortalNav";
 import { requireUser } from "@/lib/auth";
-import { listApplications } from "@/lib/data/applications";
+import { listMyApplications } from "@/lib/data/applications";
 import { formatDate } from "@/lib/format";
 
 export default async function EmployeeApplications() {
-  const user = await requireUser("employee");
-  const apps = listApplications({ employeeId: user.id });
+  await requireUser("employee");
+  const apps = await listMyApplications();
 
   return (
     <>

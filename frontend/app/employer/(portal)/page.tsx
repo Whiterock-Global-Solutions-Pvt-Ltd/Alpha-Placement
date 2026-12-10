@@ -2,13 +2,12 @@ import Link from "next/link";
 import { PageHead, StatCard } from "@/components/shared/PortalShell";
 import VacancyTable from "@/components/employer/VacancyTable";
 import { requireUser } from "@/lib/auth";
-import { getEmployer } from "@/lib/data/employers";
-import { listJobs } from "@/lib/data/jobs";
+import { getMyEmployer } from "@/lib/data/employers";
+import { listMyVacancies } from "@/lib/data/jobs";
 
 export default async function EmployerDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const user = await requireUser("employer");
-  const me = getEmployer(user.id)!;
-  const jobs = listJobs({ employerId: user.id });
+  await requireUser("employer");
+  const [me, jobs] = await Promise.all([getMyEmployer(), listMyVacancies()]);
   const { welcome } = await searchParams;
 
   return (

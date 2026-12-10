@@ -1,14 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { api, ApiError } from "@/lib/api";
 import { createSession } from "@/lib/auth";
-import { transaction } from "@/lib/db";
-import { createEmployee } from "@/lib/data/employees";
-import { findUserByEmail, findUserByGoogleId, linkGoogleAccount } from "@/lib/data/users";
 import { finishGoogleLogin, googleEnabled, siteOrigin } from "@/lib/google";
 
 /* Step 2 of "Continue with Google": Google sends the browser back here with a one-time code.
-   - Google account already linked, or an employee with the same email: log in (and link).
-   - Email used by an employer or admin account: refused; they log in with their password.
-   - New email: create an employee account, then ask for the missing profile details. */
+   We swap it for an ID token and hand that to the Django API, which verifies it with Google and:
+   - Google account already linked, or an employee with the same email: logs in (and links).
+   - Email used by an employer or admin account: refuses; they log in with their password.
+   - New email: creates an employee account; we then ask for the missing profile details. */
 
 const OAUTH_COOKIE = "ap_google";
 
@@ -31,45 +30,18 @@ export async function GET(request: NextRequest) {
   const code = params.get("code");
   if (!code || !saved.state || !saved.verifier || params.get("state") !== saved.state) return fail("google_failed");
 
-  let profile;
+  let session: { token: string; is_new: boolean };
   try {
-    profile = await finishGoogleLogin(origin, code, saved.verifier);
+    const idToken = await finishGoogleLogin(origin, code, saved.verifier);
+    session = await api("/auth/google/", { method: "POST", body: { id_token: idToken } });
   } catch (e) {
-    console.error("Google sign-in failed:", e);
-    return fail("google_failed");
-  }
-  if (!profile.email_verified) return fail("google_unverified");
-
-  let userId: number;
-  let isNew = false;
-  const linked = findUserByGoogleId(profile.sub);
-  const byEmail = linked ? undefined : findUserByEmail(profile.email);
-  const existing = linked ?? byEmail;
-
-  if (existing) {
-    if (existing.role !== "employee") return fail("other_role");
-    if (existing.status !== "active") return fail("suspended");
-    if (!linked) linkGoogleAccount(existing.id, profile.sub);
-    userId = existing.id;
-  } else {
-    try {
-      userId = transaction(() => {
-        const id = createEmployee(profile.email, "", {
-          name: profile.name.slice(0, 120), phone: "", current_country: "", occupation: "", industry: "",
-          experience_years: 0, qualification: "", languages: "", preferred_country: "", about: "",
-        });
-        linkGoogleAccount(id, profile.sub);
-        return id;
-      });
-      isNew = true;
-    } catch (e) {
-      console.error("Google sign-up failed:", e);
-      return fail("google_failed");
-    }
+    const known = e instanceof ApiError && typeof (e.data as { code?: unknown })?.code === "string";
+    if (!known) console.error("Google sign-in failed:", e);
+    return fail(known ? (e.data as { code: string }).code : "google_failed");
   }
 
-  await createSession(userId);
-  const res = NextResponse.redirect(`${origin}${isNew ? "/employee/profile?welcome=google" : "/employee"}`);
+  await createSession(session.token);
+  const res = NextResponse.redirect(`${origin}${session.is_new ? "/employee/profile?welcome=google" : "/employee"}`);
   res.cookies.delete({ name: OAUTH_COOKIE, path: "/api/auth/google" });
   return res;
 }

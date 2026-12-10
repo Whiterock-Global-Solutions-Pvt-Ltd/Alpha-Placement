@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Admin | Alpha Placement", robots: { 
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("admin");
-  const s = adminStats();
+  const s = await adminStats();
   return (
     <PortalShell
       user={user}
@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/employees", label: "Employees", icon: "users" },
         { href: "/admin/employers", label: "Employers", icon: "bank", count: s.unverifiedEmployers },
         { href: "/admin/applications", label: "Applications", icon: "clip", count: s.newApplications },
+        { href: "/admin/messages", label: "Messages", icon: "mail", count: s.unreadMessages },
         { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", count: s.newEnquiries },
         { href: "/admin/account", label: "My account", icon: "lock" },
       ]}

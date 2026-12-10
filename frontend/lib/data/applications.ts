@@ -1,5 +1,5 @@
 import "server-only";
-import { all, like, one, run } from "../db";
+import { api, apiList } from "../api";
 import type { AppStatus } from "../constants";
 
 export type Application = {
@@ -8,41 +8,28 @@ export type Application = {
   job_title: string; job_country: string; job_location: string; employee_name: string; employee_email: string;
 };
 
-const SELECT = `
-  SELECT a.*, j.title AS job_title, j.country AS job_country, j.location AS job_location,
-    u.name AS employee_name, u.email AS employee_email
-  FROM applications a JOIN jobs j ON j.id = a.job_id JOIN users u ON u.id = a.employee_id`;
+/* ----- Admin ----- */
 
 export function listApplications(f: { status?: string; employeeId?: number; jobId?: number; q?: string } = {}) {
-  const where: string[] = [];
-  const args: (string | number)[] = [];
-  if (f.status) { where.push("a.status = ?"); args.push(f.status); }
-  if (f.employeeId) { where.push("a.employee_id = ?"); args.push(f.employeeId); }
-  if (f.jobId) { where.push("a.job_id = ?"); args.push(f.jobId); }
-  if (f.q) {
-    where.push("(u.name LIKE ? ESCAPE '\\' OR u.email LIKE ? ESCAPE '\\' OR j.title LIKE ? ESCAPE '\\')");
-    args.push(like(f.q), like(f.q), like(f.q));
-  }
-  return all<Application>(`${SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY a.created_at DESC, a.id DESC`, ...args);
+  return apiList<Application>("/admin/applications/", { status: f.status, q: f.q, employee: f.employeeId, job: f.jobId });
 }
 
-export function getApplication(id: number) {
-  return one<Application>(`${SELECT} WHERE a.id = ?`, id);
+export async function updateApplication(id: number, status: AppStatus, adminNote: string) {
+  await api(`/admin/applications/${id}/`, { method: "PATCH", body: { status, admin_note: adminNote } });
 }
 
-/** Apply, or apply again after withdrawing. False if an active application already exists. */
-export function applyToJob(jobId: number, employeeId: number, note: string) {
-  const existing = one<{ id: number; status: string }>("SELECT id, status FROM applications WHERE job_id = ? AND employee_id = ?", jobId, employeeId);
-  if (existing && existing.status !== "withdrawn") return false;
-  if (existing) run("UPDATE applications SET status = 'submitted', cover_note = ?, updated_at = datetime('now') WHERE id = ?", note, existing.id);
-  else run("INSERT INTO applications (job_id, employee_id, cover_note) VALUES (?, ?, ?)", jobId, employeeId, note);
-  return true;
+/* ----- The logged-in employee (no admin_note) ----- */
+
+export function listMyApplications(f: { jobId?: number } = {}) {
+  return apiList<Omit<Application, "admin_note">>("/employee/applications/", { job: f.jobId });
 }
 
-export function setApplicationStatus(id: number, status: AppStatus) {
-  run("UPDATE applications SET status = ?, updated_at = datetime('now') WHERE id = ?", status, id);
+/** Apply, or apply again after withdrawing. Throws ApiError with a message if not allowed. */
+export async function applyToJob(jobId: number, note: string) {
+  await api("/employee/applications/", { method: "POST", body: { job_id: jobId, cover_note: note } });
 }
 
-export function updateApplication(id: number, status: AppStatus, adminNote: string) {
-  run("UPDATE applications SET status = ?, admin_note = ?, updated_at = datetime('now') WHERE id = ?", status, adminNote, id);
+/** Only possible while our team has not yet shortlisted the application (checked by the API). */
+export async function withdrawApplication(id: number) {
+  await api(`/employee/applications/${id}/withdraw/`, { method: "POST" });
 }

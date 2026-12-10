@@ -1,0 +1,254 @@
+"""End-to-end API tests. Run: python manage.py test"""
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+
+from apps.accounts.models import AuthToken, User
+from apps.jobs.models import Job
+
+PASSWORD = "Strong-pass-981"
+EMPLOYEE = {
+    "email": "Nimal@Test.com", "password": PASSWORD, "name": "Nimal Perera", "phone": "+94771234567",
+    "occupation": "Registered nurse", "industry": "Healthcare", "experience_years": 5,
+    "current_country": "Sri Lanka", "preferred_country": "Germany",
+}
+EMPLOYER = {
+    "email": "hr@acme.de", "password": PASSWORD, "name": "Anna Schmidt", "phone": "+4930123456",
+    "company": "Acme GmbH", "country": "Germany", "industry": "Healthcare", "website": "acme.de", "company_size": "51–250",
+}
+JOB = {
+    "title": "Care worker", "country": "Germany", "location": "Berlin", "industry": "Healthcare",
+    "contract": "Permanent", "description": "Care workers needed for a Berlin care home, full time.", "headcount": 3,
+}
+
+
+@override_settings(REST_FRAMEWORK={
+    **__import__("django.conf", fromlist=["settings"]).settings.REST_FRAMEWORK,
+    "DEFAULT_THROTTLE_CLASSES": [],
+})
+class ApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser("admin@alpha.test", PASSWORD)
+        cls.job = Job.objects.create(**JOB, status=Job.Status.PUBLISHED)
+
+    def setUp(self):
+        cache.clear()  # login-failure counters
+
+    def client_for(self, token=None):
+        c = APIClient()
+        if token:
+            c.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        return c
+
+    def login(self, email, role):
+        r = self.client_for().post("/api/v1/auth/login/", {"email": email, "password": PASSWORD, "role": role}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        return self.client_for(r.data["token"])
+
+    def register(self, kind, data):
+        r = self.client_for().post(f"/api/v1/auth/register/{kind}/", data, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        return self.client_for(r.data["token"]), r.data["user"]["id"]
+
+    # ----- auth ---------------------------------------------------------------
+
+    def test_register_login_logout(self):
+        emp, _ = self.register("employee", EMPLOYEE)
+        me = emp.get("/api/v1/auth/me/").data
+        self.assertEqual((me["email"], me["role"], me["has_password"]), ("nimal@test.com", "employee", True))
+
+        # Same email again, missing occupation, weak password
+        r = self.client_for().post("/api/v1/auth/register/employee/", EMPLOYEE, format="json")
+        self.assertIn("already exists", r.data["email"][0])
+        r = self.client_for().post("/api/v1/auth/register/employee/", {**EMPLOYEE, "email": "x@test.com", "occupation": ""}, format="json")
+        self.assertEqual(r.data["occupation"][0], "Please enter your occupation.")
+        r = self.client_for().post("/api/v1/auth/register/employee/", {**EMPLOYEE, "email": "y@test.com", "password": "onlyletterslong"}, format="json")
+        self.assertIn("letters and numbers", str(r.data))
+
+        # Wrong portal = wrong credentials
+        r = self.client_for().post("/api/v1/auth/login/", {"email": "nimal@test.com", "password": PASSWORD, "role": "employer"}, format="json")
+        self.assertEqual(r.data["detail"], "Email or password is incorrect.")
+
+        self.assertEqual(emp.post("/api/v1/auth/logout/").status_code, 204)
+        self.assertEqual(emp.get("/api/v1/auth/me/").status_code, 401)
+
+    def test_login_throttle(self):
+        self.register("employee", EMPLOYEE)
+        for _ in range(5):
+            self.client_for().post("/api/v1/auth/login/", {"email": "nimal@test.com", "password": "wrong-1", "role": "employee"}, format="json")
+        r = self.client_for().post("/api/v1/auth/login/", {"email": "nimal@test.com", "password": PASSWORD, "role": "employee"}, format="json")
+        self.assertEqual(r.status_code, 429)
+
+    def test_change_password_logs_out_other_sessions(self):
+        emp, _ = self.register("employee", EMPLOYEE)
+        other = self.login("nimal@test.com", "employee")
+        r = emp.post("/api/v1/auth/password/", {"current": "nope", "password": "New-pass-12345"}, format="json")
+        self.assertEqual(r.data["current"][0], "Your current password is incorrect.")
+        r = emp.post("/api/v1/auth/password/", {"current": PASSWORD, "password": "New-pass-12345"}, format="json")
+        self.assertEqual(r.data["detail"], "Password changed.")
+        self.assertEqual(emp.get("/api/v1/auth/me/").status_code, 200)
+        self.assertEqual(other.get("/api/v1/auth/me/").status_code, 401)
+
+    def test_tokens_are_stored_hashed(self):
+        r = self.client_for().post("/api/v1/auth/register/employee/", EMPLOYEE, format="json")
+        self.assertFalse(AuthToken.objects.filter(key_hash=r.data["token"]).exists())
+        self.assertTrue(AuthToken.objects.filter(key_hash=AuthToken.hash(r.data["token"])).exists())
+
+    # ----- employee portal ------------------------------------------------------
+
+    def test_employee_flow(self):
+        emp, emp_id = self.register("employee", EMPLOYEE)
+        self.assertEqual(self.client_for().get("/api/v1/jobs/").status_code, 401)
+
+        jobs = emp.get("/api/v1/jobs/?industry=Healthcare").data["results"]
+        self.assertEqual([j["title"] for j in jobs], ["Care worker"])
+        self.assertEqual(set(jobs[0]) >= {"id", "company", "applicants", "employer_id", "requirements"}, True)
+
+        cv = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 test", content_type="application/pdf")
+        r = emp.patch("/api/v1/employee/profile/", {"cv": cv, "about": "Ten years on wards."}, format="multipart")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertTrue(r.data["cv"])
+
+        r = emp.post("/api/v1/employee/applications/", {"job_id": self.job.id, "cover_note": "Available now"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        app_id = r.data["id"]
+        self.assertNotIn("admin_note", r.data)
+        r = emp.post("/api/v1/employee/applications/", {"job_id": self.job.id}, format="json")
+        self.assertEqual(r.data["detail"], "You have already applied for this job.")
+        emp.post(f"/api/v1/employee/applications/{app_id}/withdraw/")
+        self.assertEqual(emp.post("/api/v1/employee/applications/", {"job_id": self.job.id}, format="json").status_code, 201)
+
+        # A closed job stays visible to someone who applied; a pending one is hidden.
+        Job.objects.filter(pk=self.job.pk).update(status=Job.Status.CLOSED)
+        self.assertEqual(emp.get(f"/api/v1/jobs/{self.job.id}/").status_code, 200)
+        pending = Job.objects.create(**JOB, status=Job.Status.PENDING)
+        self.assertEqual(emp.get(f"/api/v1/jobs/{pending.id}/").status_code, 404)
+
+        # Never the admin or employer areas
+        for url in ("/api/v1/admin/stats/", "/api/v1/admin/employees/", "/api/v1/employer/vacancies/"):
+            self.assertEqual(emp.get(url).status_code, 403, url)
+
+    # ----- employer portal ------------------------------------------------------
+
+    def test_employer_flow(self):
+        boss, boss_id = self.register("employer", EMPLOYER)
+        profile = boss.get("/api/v1/employer/profile/").data
+        self.assertEqual((profile["website"], profile["verified"], profile["company"]), ("https://acme.de", False, "Acme GmbH"))
+
+        r = boss.post("/api/v1/employer/vacancies/", {**JOB, "status": "published", "employer_id": None}, format="json")
+        self.assertEqual((r.status_code, r.data["status"], r.data["employer_id"]), (201, "pending", boss_id))
+        self.assertEqual(r.data["company"], "Acme GmbH")
+        r = boss.post(f"/api/v1/employer/vacancies/{r.data['id']}/close/")
+        self.assertEqual(r.data["status"], "closed")
+
+        r = boss.post("/api/v1/employer/vacancies/", {**JOB, "description": "short"}, format="json")
+        self.assertIn("at least 20 characters", r.data["description"][0])
+
+    # ----- admin panel ----------------------------------------------------------
+
+    def test_admin_flow(self):
+        emp, emp_id = self.register("employee", EMPLOYEE)
+        boss, boss_id = self.register("employer", EMPLOYER)
+        adm = self.login("admin@alpha.test", "admin")
+        vacancy = boss.post("/api/v1/employer/vacancies/", JOB, format="json").data
+        app = emp.post("/api/v1/employee/applications/", {"job_id": self.job.id}, format="json").data
+        self.client_for().post("/api/v1/enquiries/", {"audience": "employer", "name": "Ann", "company": "X", "email": "a@x.com"}, format="json")
+
+        stats = adm.get("/api/v1/admin/stats/").data
+        self.assertEqual(
+            {k: stats[k] for k in ("employees", "employers", "pendingJobs", "newApplications", "newEnquiries", "unverifiedEmployers")},
+            {"employees": 1, "employers": 1, "pendingJobs": 1, "newApplications": 1, "newEnquiries": 1, "unverifiedEmployers": 1},
+        )
+
+        # Employees: list with filters, full details, edit
+        rows = adm.get("/api/v1/admin/employees/?q=nurse&industry=Healthcare&status=active").data["results"]
+        self.assertEqual([r["id"] for r in rows], [emp_id])
+        detail = adm.get(f"/api/v1/admin/employees/{emp_id}/").data
+        self.assertEqual((detail["applications"], detail["phone"], detail["status"]), (1, "+94771234567", "active"))
+        r = adm.patch(f"/api/v1/admin/employees/{emp_id}/", {"name": "Nimal P.", "occupation": "Nurse"}, format="json")
+        self.assertEqual(r.data["name"], "Nimal P.")
+
+        # Employers: unverified filter, verify, vacancies count
+        rows = adm.get("/api/v1/admin/employers/?status=unverified").data["results"]
+        self.assertEqual((rows[0]["id"], rows[0]["vacancies"]), (boss_id, 1))
+        self.assertTrue(adm.post(f"/api/v1/admin/employers/{boss_id}/verify/", {"verified": True}, format="json").data["verified"])
+
+        # Jobs: publish the vacancy, create one, filter by employer
+        self.assertEqual(adm.patch(f"/api/v1/admin/jobs/{vacancy['id']}/", {"status": "published"}, format="json").data["status"], "published")
+        r = adm.post("/api/v1/admin/jobs/", {**JOB, "title": "Chef", "industry": "Hospitality & Agri-food", "status": "published", "employer_id": boss_id}, format="json")
+        self.assertEqual((r.status_code, r.data["company"]), (201, "Acme GmbH"))
+        self.assertEqual(len(adm.get(f"/api/v1/admin/jobs/?employer={boss_id}").data["results"]), 2)
+
+        # Applications: status + internal note; the employee never sees the note
+        adm.patch(f"/api/v1/admin/applications/{app['id']}/", {"status": "shortlisted", "admin_note": "Strong"}, format="json")
+        mine = emp.get("/api/v1/employee/applications/").data["results"][0]
+        self.assertEqual(mine["status"], "shortlisted")
+        self.assertNotIn("admin_note", mine)
+
+        # Enquiries: status, delete
+        enquiry = adm.get("/api/v1/admin/enquiries/?status=new").data["results"][0]
+        adm.patch(f"/api/v1/admin/enquiries/{enquiry['id']}/", {"status": "contacted"}, format="json")
+        self.assertEqual(adm.delete(f"/api/v1/admin/enquiries/{enquiry['id']}/").status_code, 204)
+
+        # Suspend ends sessions and blocks login; admins are protected; delete works
+        adm.post(f"/api/v1/admin/users/{emp_id}/status/", {"status": "suspended"}, format="json")
+        self.assertEqual(emp.get("/api/v1/auth/me/").status_code, 401)
+        r = self.client_for().post("/api/v1/auth/login/", {"email": "nimal@test.com", "password": PASSWORD, "role": "employee"}, format="json")
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(adm.post(f"/api/v1/admin/users/{self.admin.id}/status/", {"status": "suspended"}, format="json").status_code, 404)
+        self.assertEqual(adm.delete(f"/api/v1/admin/users/{boss_id}/").status_code, 204)
+        self.assertIsNone(Job.objects.get(pk=vacancy["id"]).employer_id)
+
+    def test_public_counts_and_enquiry(self):
+        self.assertEqual(self.client_for().get("/api/v1/jobs/counts/").data, {"Healthcare": 1})
+        r = self.client_for().post("/api/v1/enquiries/", {"audience": "employee", "name": "Kamal"}, format="json")
+        self.assertIn("phone number or email", str(r.data))
+
+    # ----- messages -------------------------------------------------------------
+
+    def test_messages(self):
+        emp, emp_id = self.register("employee", EMPLOYEE)
+        boss, boss_id = self.register("employer", EMPLOYER)
+        adm = self.login("admin@alpha.test", "admin")
+
+        # Admin sends a job to the employee and the employer at once: one thread each
+        r = adm.post("/api/v1/admin/conversations/", {
+            "user_ids": [emp_id, boss_id], "subject": "New job: Care worker", "job_id": self.job.id,
+            "body": "We think this job suits you.",
+        }, format="json")
+        self.assertEqual((r.status_code, r.data["sent"]), (201, 2))
+        self.assertEqual(adm.post("/api/v1/admin/conversations/", {"user_ids": [self.admin.id], "subject": "x", "body": "x"}, format="json").status_code, 400)
+
+        # The employee sees only their own thread, with an unread badge
+        self.assertEqual(emp.get("/api/v1/auth/me/").data["unread_messages"], 1)
+        threads = emp.get("/api/v1/messages/").data["results"]
+        self.assertEqual(len(threads), 1)
+        t = threads[0]
+        self.assertEqual((t["unread"], t["job_title"], t["last_from_admin"]), (1, "Care worker", True))
+
+        # Opening marks it read; the reply reaches the admin
+        detail = emp.get(f"/api/v1/messages/{t['id']}/").data
+        self.assertEqual([m["sender_name"] for m in detail["messages"]], ["Alpha Placement"])
+        self.assertEqual(emp.get("/api/v1/auth/me/").data["unread_messages"], 0)
+        emp.post(f"/api/v1/messages/{t['id']}/reply/", {"body": "Yes please, I am interested."}, format="json")
+        self.assertEqual(adm.get("/api/v1/admin/stats/").data["unreadMessages"], 1)
+
+        admin_view = adm.get(f"/api/v1/admin/conversations/?user={emp_id}").data["results"][0]
+        self.assertEqual((admin_view["unread"], admin_view["user_role"], admin_view["last_message"]),
+                         (1, "employee", "Yes please, I am interested."))
+        employer_view = adm.get("/api/v1/admin/conversations/?q=acme").data["results"][0]
+        self.assertEqual(employer_view["company"], "Acme GmbH")
+
+        full = adm.get(f"/api/v1/admin/conversations/{t['id']}/").data
+        self.assertEqual([m["from_admin"] for m in full["messages"]], [True, False])
+        self.assertEqual(adm.get("/api/v1/admin/stats/").data["unreadMessages"], 0)
+        adm.post(f"/api/v1/admin/conversations/{t['id']}/reply/", {"body": "Great, interview on Monday."}, format="json")
+
+        # Employers and employees cannot read each other's threads; users can start a thread too
+        self.assertEqual(boss.get(f"/api/v1/messages/{t['id']}/").status_code, 404)
+        r = boss.post("/api/v1/messages/", {"subject": "Question", "body": "When can we interview?"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(adm.get("/api/v1/admin/conversations/?unread=1&role=employer").data["count"], 1)
+        self.assertEqual(adm.get("/api/v1/messages/").status_code, 403)

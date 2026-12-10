@@ -6,7 +6,7 @@ import { listEmployers } from "@/lib/data/employers";
 
 export default async function NewJob() {
   await requireUser("admin");
-  const employers = listEmployers().map((e) => ({ id: e.id, company: e.company }));
+  const employers = (await listEmployers()).map((e) => ({ id: e.id, company: e.company }));
   return (
     <>
       <p className="back-link"><Link href="/admin/jobs">← All jobs</Link></p>

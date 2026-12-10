@@ -9,8 +9,8 @@ export const metadata: Metadata = {
     "Skilled jobs abroad in healthcare, engineering, industry, IT, logistics and hospitality. Register for free to see vacancies and apply.",
 };
 
-export default function JobsPage() {
-  const counts = publishedCountByIndustry();
+export default async function JobsPage() {
+  const counts = await publishedCountByIndustry();
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return (
     <>

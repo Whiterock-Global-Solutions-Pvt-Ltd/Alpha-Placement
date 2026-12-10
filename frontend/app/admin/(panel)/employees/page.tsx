@@ -11,7 +11,7 @@ export default async function AdminEmployees({ searchParams }: { searchParams: P
   await requireUser("admin");
   const sp = await searchParams;
   const f = { q: param(sp, "q"), industry: param(sp, "industry"), status: param(sp, "status") };
-  const people = listEmployees(f);
+  const people = await listEmployees(f);
 
   return (
     <>

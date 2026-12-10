@@ -1,25 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  clearFailures, createSession, destroySession, getCurrentUser, HOME_PATH, isThrottled, recordFailure,
-} from "@/lib/auth";
-import { transaction } from "@/lib/db";
-import { createEmployee } from "@/lib/data/employees";
-import { createEmployer } from "@/lib/data/employers";
-import { emailTaken, findUserByEmail, getPasswordHash, setPassword } from "@/lib/data/users";
+import { api, ApiError } from "@/lib/api";
+import { createSession, destroySession, getCurrentUser, HOME_PATH } from "@/lib/auth";
 import { isEmail, keep, oneOf, passwordProblem, text, type FormState } from "@/lib/form";
 import { ROLES } from "@/lib/constants";
-import { DUMMY_HASH, hashPassword, verifyPassword } from "@/lib/password";
 import { readEmployee, readEmployer } from "@/lib/validation";
 
-/* Sign up, log in, log out and change password, for every role. */
+/* Sign up, log in, log out and change password, for every role. Django checks everything again. */
 
-const TAKEN = "An account with this email already exists. Please log in instead.";
+type Session = { token: string };
 const str = (fd: FormData, name: string) => (typeof fd.get(name) === "string" ? (fd.get(name) as string) : "");
 
-/** Checks shared by both sign-up forms. */
-function readCredentials(fd: FormData): { error: string } | { email: string; hash: string } {
+/** Checks shared by both sign-up forms (quick feedback before calling the API). */
+function readCredentials(fd: FormData): { error: string } | { email: string; password: string } {
   const email = text(fd, "email", 160).toLowerCase();
   const password = str(fd, "password");
   if (!isEmail(email)) return { error: "Please enter a valid email address." };
@@ -27,61 +21,45 @@ function readCredentials(fd: FormData): { error: string } | { email: string; has
   if (weak) return { error: weak };
   if (password !== str(fd, "confirm")) return { error: "The two passwords do not match." };
   if (!fd.get("consent")) return { error: "Please accept the privacy notice to continue." };
-  if (emailTaken(email)) return { error: TAKEN };
-  return { email, hash: hashPassword(password) };
+  return { email, password };
 }
 
-/** Insert the account; null if the same email was registered a moment earlier. */
-function createAccount(insert: () => number) {
+async function register(kind: "employee" | "employer", fd: FormData, profile: object): Promise<FormState> {
+  const creds = readCredentials(fd);
+  if ("error" in creds) return { error: creds.error, fields: keep(fd) };
   try {
-    return transaction(insert);
+    const { token } = await api<Session>(`/auth/register/${kind}/`, { method: "POST", body: { ...creds, ...profile } });
+    await createSession(token);
   } catch (e) {
-    if (String(e).includes("UNIQUE")) return null;
+    if (e instanceof ApiError) return { error: e.message, fields: keep(fd) };
     throw e;
   }
+  redirect(`/${kind}?welcome=1`);
 }
 
 export async function registerEmployee(_: FormState, fd: FormData): Promise<FormState> {
-  const creds = readCredentials(fd);
-  if ("error" in creds) return { error: creds.error, fields: keep(fd) };
   const profile = readEmployee(fd);
   if (typeof profile === "string") return { error: profile, fields: keep(fd) };
-
-  const id = createAccount(() => createEmployee(creds.email, creds.hash, profile));
-  if (!id) return { error: TAKEN, fields: keep(fd) };
-  await createSession(id);
-  redirect("/employee?welcome=1");
+  return register("employee", fd, profile);
 }
 
 export async function registerEmployer(_: FormState, fd: FormData): Promise<FormState> {
-  const creds = readCredentials(fd);
-  if ("error" in creds) return { error: creds.error, fields: keep(fd) };
   const profile = readEmployer(fd);
   if (typeof profile === "string") return { error: profile, fields: keep(fd) };
-
-  const id = createAccount(() => createEmployer(creds.email, creds.hash, profile));
-  if (!id) return { error: TAKEN, fields: keep(fd) };
-  await createSession(id);
-  redirect("/employer?welcome=1");
+  return register("employer", fd, profile);
 }
 
 /** Log in to one portal. The form says which portal ("role"); the account must have that role. */
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const role = oneOf(fd, "role", ROLES);
   const email = text(fd, "email", 160).toLowerCase();
-  const fields = { email };
-  if (isThrottled(email)) return { error: "Too many attempts. Please wait 15 minutes and try again.", fields };
-
-  const user = email ? findUserByEmail(email) : undefined;
-  const passwordOk = verifyPassword(str(fd, "password"), user?.password_hash ?? DUMMY_HASH);
-  if (!user || !passwordOk || user.role !== role) {
-    recordFailure(email);
-    return { error: "Email or password is incorrect.", fields };
+  try {
+    const { token } = await api<Session>("/auth/login/", { method: "POST", body: { email, password: str(fd, "password"), role } });
+    await createSession(token);
+  } catch (e) {
+    if (e instanceof ApiError) return { error: e.message, fields: { email } };
+    throw e;
   }
-  if (user.status !== "active") return { error: "This account is suspended. Please contact us.", fields };
-
-  clearFailures(email);
-  await createSession(user.id);
   redirect(HOME_PATH[role]);
 }
 
@@ -93,13 +71,15 @@ export async function logout() {
 export async function changePassword(_: FormState, fd: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) redirect("/portal");
-  const hash = getPasswordHash(user.id);
-  // Accounts created with Google have no password yet: they can set one without the current one.
-  if (hash && !verifyPassword(str(fd, "current"), hash)) return { error: "Your current password is incorrect." };
   const next = str(fd, "password");
   const weak = passwordProblem(next);
   if (weak) return { error: weak };
   if (next !== str(fd, "confirm")) return { error: "The two new passwords do not match." };
-  setPassword(user.id, hashPassword(next));
-  return { ok: hash ? "Password changed." : "Password set. You can now also log in with your email." };
+  try {
+    const { detail } = await api<{ detail: string }>("/auth/password/", { method: "POST", body: { current: str(fd, "current"), password: next } });
+    return { ok: detail };
+  } catch (e) {
+    if (e instanceof ApiError) return { error: e.message };
+    throw e;
+  }
 }

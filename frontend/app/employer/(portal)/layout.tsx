@@ -13,6 +13,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
         { href: "/employer", label: "Dashboard", icon: "home" },
         { href: "/employer/vacancies", label: "My vacancies", icon: "brief" },
         { href: "/employer/vacancies/new", label: "Post a vacancy", icon: "plus" },
+        { href: "/employer/messages", label: "Messages", icon: "mail", count: user.unread_messages },
         { href: "/employer/profile", label: "Company profile", icon: "bank" },
       ]}
     >

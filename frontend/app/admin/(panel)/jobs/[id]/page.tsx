@@ -13,14 +13,15 @@ import { formatDate } from "@/lib/format";
 
 export default async function EditJob({ params }: { params: Promise<{ id: string }> }) {
   await requireUser("admin");
-  const job = getJob(Number((await params).id));
+  const job = await getJob(Number((await params).id));
   if (!job) notFound();
-  const employers = listEmployers().map((e) => ({ id: e.id, company: e.company }));
+  const employers = (await listEmployers()).map((e) => ({ id: e.id, company: e.company }));
 
   return (
     <>
       <p className="back-link"><Link href="/admin/jobs">← All jobs</Link></p>
       <PageHead title={job.title} sub={<>Created {formatDate(job.created_at)} · <Badge status={job.status} /> {job.company && <>· posted by <Link href={`/admin/employers/${job.employer_id}`}>{job.company}</Link></>}</>}>
+        <Link href={`/admin/messages/new?job=${job.id}`} className="btn btn-ghost btn-sm">Send this job to people</Link>
         <form action={removeJob}>
           <input type="hidden" name="id" value={job.id} />
           <ConfirmButton message="Delete this job and all its applications? This cannot be undone." className="btn btn-danger btn-sm">Delete job</ConfirmButton>
@@ -31,7 +32,7 @@ export default async function EditJob({ params }: { params: Promise<{ id: string
       </section>
       <section className="panel">
         <h2>Applications for this job <span className="count">{job.applicants}</span></h2>
-        <ApplicationTable apps={listApplications({ jobId: job.id })} hide="job" />
+        <ApplicationTable apps={await listApplications({ jobId: job.id })} hide="job" />
       </section>
     </>
   );

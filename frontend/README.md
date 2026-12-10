@@ -14,22 +14,34 @@ Vacancies posted by employers wait as "Awaiting review" until an admin publishes
 
 ## Run it
 
+The site reads and writes all data through the **Django API** in `../backend` (PostgreSQL + AWS S3).
+Start the backend first (see `backend/README.md`), then:
+
 ```bash
 npm install
-cp .env.example .env.local   # then set ADMIN_EMAIL and ADMIN_PASSWORD
+cp .env.example .env.local   # API_URL=http://localhost:8000/api/v1 (the default)
 npm run dev                  # http://localhost:3000
 ```
 
-Production: `npm run build` then `npm start`. Needs Node 22.13 or newer (uses the built-in `node:sqlite`).
+Production: `npm run build` then `npm start`, with `API_URL` pointing at the API.
 
-The first admin account is created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` the first time the site starts.
+Admin accounts are created on the backend: `python manage.py createsuperuser`.
 Change the password afterwards under Admin → My account.
 
-## Data
+## Data and sessions
 
-Everything is stored in one SQLite file, `.data/alpha.db` (or `DATABASE_PATH`). Back it up regularly.
-It needs a server with a persistent disk (VPS or similar); serverless hosts lose the file between deploys.
-On first start the database is filled with the example jobs in `data/seed-jobs.ts`: replace them in the admin panel.
+Only the Next.js server talks to the API (`lib/api.ts`); the browser never sees the API address.
+At log-in Django returns a session token (valid 7 days, stored hashed); it is kept in the httpOnly
+`ap_session` cookie and sent with every API call. Suspending a user ends their sessions at once.
+
+`lib/data/*` has one file per area (jobs, employees, employers, applications, enquiries, messages, stats);
+each function calls one API endpoint. The public home and Jobs pages cache the job counts for one minute.
+
+## Messages
+
+The team writes to employees and employers from **Admin → Messages** (or from a person's page, or
+"Send this job to people" on a job). Each person gets a private thread and answers in their portal
+under **Messages**; employees and employers never message each other. Unread counts show in the menus.
 
 ## Where things are
 
@@ -39,22 +51,21 @@ app/
   employee/            employee log-in, sign-up and portal pages
   employer/            employer log-in, sign-up and portal pages
   admin/               admin log-in and panel pages
-actions/               server actions (form handlers): auth, public, employee, employer, admin
+actions/               server actions (form handlers): auth, public, employee, employer, admin, messages
 components/
   public/              sections of the public website
   employee/            employee forms and job cards
   employer/            employer forms and vacancy table
   admin/               admin forms and tables
-  shared/              icons, portal frame (sidebar), form building blocks, log-in page layout
+  shared/              icons, portal frame (sidebar), form building blocks, log-in page layout, messages
 lib/
-  db.ts                database connection, tables and starter data
+  api.ts               calls to the Django API (server only)
   auth.ts              sessions, log-in checks (requireUser)
   validation.ts        checks for employee, employer and job forms
-  data/                database queries, one file per table
+  data/                API calls, one file per area
 data/
   industries.ts        the six industries (used everywhere)
   countries.ts         country guides
-  seed-jobs.ts         example jobs loaded on first start
 app/globals.css        all styles
 ```
 

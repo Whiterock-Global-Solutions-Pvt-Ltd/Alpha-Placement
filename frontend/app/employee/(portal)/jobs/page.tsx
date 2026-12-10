@@ -2,17 +2,17 @@ import { PageHead } from "@/components/shared/PortalShell";
 import JobTile from "@/components/employee/JobTile";
 import FilterBar from "@/components/shared/FilterBar";
 import { requireUser } from "@/lib/auth";
-import { listApplications } from "@/lib/data/applications";
-import { listJobs } from "@/lib/data/jobs";
+import { listMyApplications } from "@/lib/data/applications";
+import { listOpenJobs } from "@/lib/data/jobs";
 import { param } from "@/lib/format";
 import { DESTINATION_NAMES, INDUSTRY_NAMES } from "@/data/industries";
 
 export default async function EmployeeJobs({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireUser("employee");
+  await requireUser("employee");
   const sp = await searchParams;
   const f = { q: param(sp, "q"), industry: param(sp, "industry"), country: param(sp, "country") };
-  const jobs = listJobs({ status: "published", ...f });
-  const applied = new Map(listApplications({ employeeId: user.id }).map((a) => [a.job_id, a.status]));
+  const [jobs, mine] = await Promise.all([listOpenJobs(f), listMyApplications()]);
+  const applied = new Map(mine.map((a) => [a.job_id, a.status]));
 
   return (
     <>

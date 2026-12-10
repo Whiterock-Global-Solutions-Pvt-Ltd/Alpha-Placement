@@ -10,7 +10,7 @@ export default async function AdminApplications({ searchParams }: { searchParams
   await requireUser("admin");
   const sp = await searchParams;
   const f = { q: param(sp, "q"), status: param(sp, "status") };
-  const apps = listApplications(f);
+  const apps = await listApplications(f);
 
   return (
     <>

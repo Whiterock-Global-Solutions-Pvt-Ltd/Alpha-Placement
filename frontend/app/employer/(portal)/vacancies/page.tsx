@@ -2,11 +2,11 @@ import Link from "next/link";
 import { PageHead } from "@/components/shared/PortalShell";
 import VacancyTable from "@/components/employer/VacancyTable";
 import { requireUser } from "@/lib/auth";
-import { listJobs } from "@/lib/data/jobs";
+import { listMyVacancies } from "@/lib/data/jobs";
 
 export default async function EmployerVacancies({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
-  const user = await requireUser("employer");
-  const jobs = listJobs({ employerId: user.id });
+  await requireUser("employer");
+  const jobs = await listMyVacancies();
   const { submitted } = await searchParams;
 
   return (

@@ -2,20 +2,19 @@ import Link from "next/link";
 import { Badge, PageHead, StatCard } from "@/components/shared/PortalShell";
 import JobTile from "@/components/employee/JobTile";
 import { requireUser } from "@/lib/auth";
-import { listApplications } from "@/lib/data/applications";
-import { getEmployee } from "@/lib/data/employees";
-import { listJobs } from "@/lib/data/jobs";
+import { listMyApplications } from "@/lib/data/applications";
+import { getMyEmployee } from "@/lib/data/employees";
+import { listOpenJobs } from "@/lib/data/jobs";
 import { formatDate } from "@/lib/format";
 
 const PROFILE_FIELDS = ["phone", "occupation", "industry", "qualification", "languages", "current_country", "preferred_country", "about"] as const;
 
 export default async function EmployeeDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const user = await requireUser("employee");
-  const me = getEmployee(user.id)!;
-  const apps = listApplications({ employeeId: user.id });
+  const [me, apps] = await Promise.all([getMyEmployee(), listMyApplications()]);
   const appliedTo = new Set(apps.map((a) => a.job_id));
   const industryLabel = me.industry || "all industries"; // empty for new Google sign-ups
-  const industryJobs = listJobs({ status: "published", industry: me.industry });
+  const industryJobs = await listOpenJobs({ industry: me.industry });
   const matches = industryJobs.filter((j) => !appliedTo.has(j.id)).slice(0, 4);
   const active = apps.filter((a) => a.status !== "rejected" && a.status !== "withdrawn");
   const complete = Math.round((PROFILE_FIELDS.filter((f) => String(me[f] ?? "").trim()).length / PROFILE_FIELDS.length) * 100);
