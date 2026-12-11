@@ -71,29 +71,80 @@ export function Hero() {
   );
 }
 
-/* Country ticker: flag and name of each destination, linking to its guide (data/countries.ts).
-   One set is 4 rounds of the countries, wide enough to fill the screen. The set is drawn twice so the strip
-   loops without a gap; only the very first round is read by screen readers and reachable by keyboard. */
-const ROUNDS = 4;
+/* Country ticker: the regions we recruit for (Asia, Middle East, Europe), each a label followed by its countries.
+   Flags are SVGs in public/assets/images/flags/<code>.svg. A country with a guide in data/countries.ts links to it.
+   The list is drawn twice so the strip loops without a gap; only the first copy is read by screen readers
+   and reachable by keyboard. */
+const REGIONS: { name: string; countries: { code: string; name: string }[] }[] = [
+  {
+    name: "Asia",
+    countries: [
+      { code: "jp", name: "Japan" },
+      { code: "kr", name: "South Korea" },
+      { code: "sg", name: "Singapore" },
+      { code: "my", name: "Malaysia" },
+      { code: "mv", name: "Maldives" },
+    ],
+  },
+  {
+    name: "Middle East",
+    countries: [
+      { code: "ae", name: "UAE" },
+      { code: "sa", name: "Saudi Arabia" },
+      { code: "qa", name: "Qatar" },
+      { code: "kw", name: "Kuwait" },
+      { code: "om", name: "Oman" },
+      { code: "bh", name: "Bahrain" },
+    ],
+  },
+  {
+    name: "Europe",
+    countries: [
+      { code: "de", name: "Germany" },
+      { code: "ie", name: "Ireland" },
+      { code: "nl", name: "Netherlands" },
+      { code: "pl", name: "Poland" },
+      { code: "ro", name: "Romania" },
+      { code: "hr", name: "Croatia" },
+      { code: "mt", name: "Malta" },
+    ],
+  },
+];
+
+/* Country name -> guide slug, for the countries that have a guide page. */
+const GUIDE_SLUG = new Map(COUNTRY_SLUGS.map((slug) => [COUNTRIES[slug].name, slug]));
 
 function CountryTicker() {
   return (
-    <div className="hero-ticker" aria-label="Our destinations">
+    <div className="hero-ticker" aria-label="Countries we recruit for in Asia, the Middle East and Europe">
       <div className="ticker-track">
-        {Array.from({ length: ROUNDS * 2 }, (_, round) =>
-          COUNTRY_SLUGS.map((slug) => (
-            <Link
-              key={`${round}-${slug}`}
-              href={`/destinations/${slug}`}
-              className="ticker-card"
-              aria-hidden={round > 0 || undefined}
-              tabIndex={round > 0 ? -1 : undefined}
-            >
-              <span className={`flag ${COUNTRIES[slug].flag}`}></span>
-              {COUNTRIES[slug].name}
-            </Link>
-          )),
-        )}
+        {[0, 1].map((copy) => {
+          const hidden = copy > 0 || undefined;
+          return REGIONS.map((region) => [
+            <span key={`${copy}-${region.name}`} className="ticker-region" aria-hidden={hidden}>
+              {region.name}
+            </span>,
+            ...region.countries.map((country) => {
+              const slug = GUIDE_SLUG.get(country.name);
+              const content = (
+                <>
+                  <img className="flag" src={`/assets/images/flags/${country.code}.svg`} alt="" width={36} height={24} />
+                  {country.name}
+                </>
+              );
+              const key = `${copy}-${country.code}`;
+              return slug ? (
+                <Link key={key} href={`/destinations/${slug}`} className="ticker-card" aria-hidden={hidden} tabIndex={copy > 0 ? -1 : undefined}>
+                  {content}
+                </Link>
+              ) : (
+                <span key={key} className="ticker-card" aria-hidden={hidden}>
+                  {content}
+                </span>
+              );
+            }),
+          ]);
+        })}
       </div>
     </div>
   );
