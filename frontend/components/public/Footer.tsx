@@ -13,15 +13,8 @@ export default function Footer() {
           <h4>Explore</h4>
           <Link href="/about">About Us</Link>
           <Link href="/services">Visa Services</Link>
-          <Link href="/destinations">Countries</Link>
           <Link href="/jobs">Jobs</Link>
           <Link href="/contact">Contact Us</Link>
-        </div>
-        <div>
-          <h4>Countries</h4>
-          <Link href="/destinations#asia">Asia</Link>
-          <Link href="/destinations#middle-east">Middle East</Link>
-          <Link href="/destinations#europe">Europe</Link>
         </div>
         <div>
           <h4>Your account</h4>

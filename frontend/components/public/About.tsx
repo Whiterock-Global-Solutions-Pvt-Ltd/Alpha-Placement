@@ -238,9 +238,9 @@ export function Commitment() {
             </figure>
           </div>
           <div className="about-dest" data-reveal style={delay(0.3)}>
-            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-de"></span>Germany</Link>
-            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-ie"></span>Ireland</Link>
-            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-nl"></span>Netherlands</Link>
+            <Link href="/#europe" className="orbit-chip"><span className="flag flag-de"></span>Germany</Link>
+            <Link href="/#europe" className="orbit-chip"><span className="flag flag-ie"></span>Ireland</Link>
+            <Link href="/#europe" className="orbit-chip"><span className="flag flag-nl"></span>Netherlands</Link>
           </div>
         </div>
         <div>

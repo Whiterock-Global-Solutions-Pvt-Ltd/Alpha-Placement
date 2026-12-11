@@ -14,7 +14,6 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/services", label: "Visa Services" },
-  { href: "/destinations", label: "Countries" },
   { href: "/jobs", label: "Jobs" },
   { href: "/contact", label: "Contact Us" },
 ];

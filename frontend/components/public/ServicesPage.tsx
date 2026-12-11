@@ -95,7 +95,7 @@ const AREAS: Area[] = [
       "Introductions to recognised sponsor employers",
       "Opportunity Card (Germany) job-search planning",
     ],
-    href: "/destinations",
+    href: "/#destinations",
     cta: "Compare destinations",
   },
   {
