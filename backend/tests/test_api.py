@@ -1,4 +1,6 @@
 """End-to-end API tests. Run: python manage.py test"""
+from unittest.mock import patch
+
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -310,3 +312,41 @@ class AdminSetupTests(TestCase):
         self.assertEqual(c.post(self.URL, {**self.BODY, "password": "short"}, format="json").status_code, 400)
         self.assertEqual(c.post(self.URL, {**self.BODY, "name": ""}, format="json").status_code, 400)
         self.assertFalse(User.objects.exists())
+
+
+class GoogleLoginTests(TestCase):
+    """"Continue with Google" for both portals. Google's token check is replaced by a stub."""
+
+    URL = "/api/v1/auth/google/"
+
+    def google(self, role=None, sub="g-1", email="boss@gmail.com", verified=True):
+        profile = {"sub": sub, "email": email, "email_verified": verified, "name": "Ravi Silva"}
+        body = {"id_token": "token", **({"role": role} if role else {})}
+        with patch("apps.accounts.views.verify_id_token", return_value=profile):
+            return APIClient().post(self.URL, body, format="json")
+
+    def test_employer_sign_up_then_log_in(self):
+        r = self.google("employer")
+        self.assertEqual((r.status_code, r.data["is_new"], r.data["user"]["role"]), (201, True, "employer"))
+        user = User.objects.get(email="boss@gmail.com")
+        self.assertEqual(user.employer_profile.company, "")
+        self.assertFalse(user.has_usable_password())
+
+        r = self.google("employer")
+        self.assertEqual((r.status_code, r.data["is_new"]), (200, False))
+        # The same Google account cannot be used on the employee portal.
+        self.assertEqual(self.google("employee").data["code"], "other_role")
+
+    def test_employee_is_default_and_links_existing_account(self):
+        r = self.google()
+        self.assertEqual((r.status_code, r.data["user"]["role"]), (201, "employee"))
+        User.objects.create_user("hr@acme.de", PASSWORD, role="employer", name="Anna")
+        r = self.google("employer", sub="g-2", email="hr@acme.de")
+        self.assertEqual((r.status_code, r.data["is_new"]), (200, False))
+        self.assertEqual(User.objects.get(email="hr@acme.de").google_id, "g-2")
+
+    def test_refusals(self):
+        User.objects.create_superuser("admin@alpha.test", PASSWORD)
+        self.assertEqual(self.google("employer", email="admin@alpha.test").data["code"], "other_role")
+        self.assertEqual(self.google("admin").data["code"], "google_failed")
+        self.assertEqual(self.google("employer", verified=False).data["code"], "google_unverified")

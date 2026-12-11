@@ -104,7 +104,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Login sessions (see apps/accounts/models.py AuthToken)
 SESSION_DAYS = env.int("SESSION_DAYS", default=7)
 
-# "Continue with Google" for employees: the same OAuth client id as the Next.js site.
+# "Continue with Google" for employees and employers: the same OAuth client id as the Next.js site.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 
 # First admin account: created once on the admin log-in page, then that form is gone for good.

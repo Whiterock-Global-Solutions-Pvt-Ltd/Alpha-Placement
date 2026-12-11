@@ -14,6 +14,11 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
+export type GoogleRole = "employee" | "employer";
+
+/** The portal a Google sign-in is for. Anything unexpected falls back to the employee portal. */
+export const googleRole = (value: unknown): GoogleRole => (value === "employer" ? "employer" : "employee");
+
 /** The site's own address. APP_URL wins, so it is right behind a proxy or load balancer. */
 export function siteOrigin(requestOrigin: string) {
   return (process.env.APP_URL || requestOrigin).replace(/\/+$/, "");
@@ -22,8 +27,9 @@ export function siteOrigin(requestOrigin: string) {
 const redirectUri = (origin: string) => `${origin}/api/auth/google/callback`;
 const b64url = (buf: Buffer) => buf.toString("base64url");
 
-/** Start a sign-in: the Google URL to send the browser to, and the secrets to keep in a cookie. */
-export function startGoogleLogin(origin: string) {
+/** Start a sign-in: the Google URL to send the browser to, and the secrets to keep in a cookie.
+    signUp=true also shows Google's consent screen ("share your name and email with…"). */
+export function startGoogleLogin(origin: string, signUp = false) {
   const state = b64url(randomBytes(24));
   const verifier = b64url(randomBytes(48));
   const challenge = b64url(createHash("sha256").update(verifier).digest());
@@ -36,13 +42,13 @@ export function startGoogleLogin(origin: string) {
     state,
     code_challenge: challenge,
     code_challenge_method: "S256",
-    prompt: "select_account",
+    prompt: signUp ? "select_account consent" : "select_account",
   }).toString();
   return { url: url.toString(), state, verifier };
 }
 
 /** Swap the one-time code from Google for an ID token. The Django API verifies that token with Google
-    and logs the employee in (or creates the account). Throws on any failure. */
+    and logs the employee or employer in (or creates the account). Throws on any failure. */
 export async function finishGoogleLogin(origin: string, code: string, verifier: string): Promise<string> {
   const tokenRes = await fetch(TOKEN_URL, {
     method: "POST",

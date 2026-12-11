@@ -99,17 +99,22 @@ class LoginView(APIView):
 
 
 class GoogleLoginView(APIView):
-    """Employees only. The frontend sends the Google ID token; we verify it with Google.
-    - Google account already linked, or an employee with the same email: log in (and link).
-    - Email used by an employer or admin account: refused.
-    - New email: create an employee account with an empty profile."""
+    """Employees and employers. The frontend sends the Google ID token and the portal ("role");
+    we verify the token with Google.
+    - Google account already linked, or an account with the same email and role: log in (and link).
+    - Email used by an account with another role (or an admin): refused.
+    - New email: create an account for that portal with an empty profile."""
 
     permission_classes = [AllowAny]
+    PROFILES = {Role.EMPLOYEE: EmployeeProfile, Role.EMPLOYER: EmployerProfile}
 
     def post(self, request):
         def fail(code):
             return Response({"code": code}, status=status.HTTP_400_BAD_REQUEST)
 
+        role = request.data.get("role") or Role.EMPLOYEE
+        if role not in self.PROFILES:
+            return fail("google_failed")
         try:
             profile = verify_id_token(str(request.data.get("id_token", "")))
         except GoogleTokenError as exc:
@@ -123,7 +128,7 @@ class GoogleLoginView(APIView):
             user = User.objects.filter(email__iexact=profile["email"]).first()
 
         if user:
-            if user.role != Role.EMPLOYEE:
+            if user.role != role or user.is_admin_role:
                 return fail("other_role")
             if not user.is_active:
                 return fail("suspended")
@@ -135,9 +140,9 @@ class GoogleLoginView(APIView):
         try:
             with transaction.atomic():
                 user = User.objects.create_user(
-                    profile["email"], None, role=Role.EMPLOYEE, name=profile["name"][:120], google_id=profile["sub"],
+                    profile["email"], None, role=role, name=profile["name"][:120], google_id=profile["sub"],
                 )
-                EmployeeProfile.objects.create(user=user)
+                self.PROFILES[role].objects.create(user=user)
         except IntegrityError:
             return fail("google_failed")
         return _session_response(user, status.HTTP_201_CREATED, is_new=True)

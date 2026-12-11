@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PageHead, StatCard } from "@/components/shared/PortalShell";
 import VacancyTable from "@/components/employer/VacancyTable";
 import { requireUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export default async function EmployerDashboard({ searchParams }: { searchParams
   await requireUser("employer");
   const [me, jobs] = await Promise.all([getMyEmployer(), listMyVacancies()]);
   const { welcome } = await searchParams;
+  if (!me.company) redirect("/employer/profile"); // e.g. a new Google sign-up: company details come first
 
   return (
     <>
