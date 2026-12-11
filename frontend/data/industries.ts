@@ -10,34 +10,34 @@ export type Industry = { slug: string; name: string; icon: IconName; summary: st
 
 export const INDUSTRIES: Industry[] = [
   {
-    slug: "healthcare", name: "Healthcare", icon: "heart",
-    summary: "Hospitals, clinics and care providers recruiting qualified clinical staff.",
-    roles: ["Registered nurses", "Doctors", "Pharmacists", "Physiotherapists", "Care workers"],
+    slug: "construction", name: "Construction", icon: "hardhat",
+    summary: "Site, building-services and engineering roles for qualified trades and engineers.",
+    roles: ["Masons & carpenters", "Electricians", "Plumbers & HVAC", "Welders & steel fixers", "Civil engineers & surveyors"],
   },
   {
-    slug: "engineering", name: "Engineering & Construction", icon: "shield",
-    summary: "Design, site and building-services roles for qualified engineers and trades.",
-    roles: ["Civil, mechanical & electrical engineers", "Electricians", "Plumbers & HVAC", "Welders", "Quantity surveyors"],
+    slug: "hospitality", name: "Hospitality", icon: "chef",
+    summary: "Hotels, resorts and restaurants hiring kitchen, service and front-office staff.",
+    roles: ["Chefs & cooks", "Waiters & baristas", "Housekeeping", "Front office & reception", "Kitchen helpers"],
   },
   {
-    slug: "industrial", name: "Industrial & Technical", icon: "filter",
-    summary: "Manufacturing, automation and maintenance roles in high-tech industry.",
-    roles: ["Mechatronics", "Automation", "Maintenance technicians", "Metalworkers", "Process engineers"],
+    slug: "healthcare", name: "Healthcare", icon: "medical",
+    summary: "Hospitals, clinics and care providers recruiting qualified clinical and care staff.",
+    roles: ["Registered nurses", "Caregivers", "Doctors", "Pharmacists", "Physiotherapists"],
   },
   {
-    slug: "it", name: "IT & Software", icon: "search",
+    slug: "manufacturing", name: "Automotive & Manufacturing", icon: "gear",
+    summary: "Factory, production and vehicle roles, from line work to skilled maintenance.",
+    roles: ["Auto mechanics & technicians", "Machine operators", "Production workers", "Maintenance technicians", "Quality inspectors"],
+  },
+  {
+    slug: "logistics", name: "Logistics & Transportation", icon: "truck",
+    summary: "Professional drivers, warehouse and supply-chain operations staff.",
+    roles: ["Heavy & light vehicle drivers", "Bus drivers", "Warehouse staff", "Forklift operators", "Logistics coordinators"],
+  },
+  {
+    slug: "it", name: "IT & Technology", icon: "laptop",
     summary: "Development, infrastructure and data roles on critical skills lists.",
-    roles: ["Software developers", "Cybersecurity", "Cloud & infrastructure", "Data engineers", "IT project managers"],
-  },
-  {
-    slug: "logistics", name: "Transport & Logistics", icon: "plane",
-    summary: "Professional drivers, mechanics and logistics operations staff.",
-    roles: ["HGV & bus drivers", "HGV mechanics", "Logistics operations"],
-  },
-  {
-    slug: "hospitality", name: "Hospitality & Agri-food", icon: "book",
-    summary: "Experienced chefs and skilled food-production and agricultural workers.",
-    roles: ["Chefs & cooks", "Meat & food processing", "Dairy & horticulture"],
+    roles: ["Software developers", "Cybersecurity", "Cloud & infrastructure", "Data engineers", "IT support"],
   },
 ];
 

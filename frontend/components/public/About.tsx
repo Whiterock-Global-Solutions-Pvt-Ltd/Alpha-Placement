@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon, { type IconName } from "../shared/Icon";
-import DestinationLink from "./DestinationLink";
 
 /* Sections of the About page (app/about/page.tsx).
    Elements with data-reveal fade in on scroll (see RevealOnScroll); --d staggers them. */
@@ -239,9 +238,9 @@ export function Commitment() {
             </figure>
           </div>
           <div className="about-dest" data-reveal style={delay(0.3)}>
-            <DestinationLink to="germany" className="orbit-chip"><span className="flag flag-de"></span>Germany</DestinationLink>
-            <DestinationLink to="ireland" className="orbit-chip"><span className="flag flag-ie"></span>Ireland</DestinationLink>
-            <DestinationLink to="netherlands" className="orbit-chip"><span className="flag flag-nl"></span>Netherlands</DestinationLink>
+            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-de"></span>Germany</Link>
+            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-ie"></span>Ireland</Link>
+            <Link href="/destinations#europe" className="orbit-chip"><span className="flag flag-nl"></span>Netherlands</Link>
           </div>
         </div>
         <div>

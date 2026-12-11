@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { preload } from "react-dom";
-import { COUNTRIES, COUNTRY_SLUGS } from "@/data/countries";
+import { REGIONS } from "@/data/regions";
 import { ALPHA_PATH, LOOP_PATH } from "./alphaPaths";
 
 /* Hero, with a sliding strip of country key figures at the bottom (also shown in each Destinations tab). About and values are on the About page (components/About.tsx). */
@@ -71,49 +70,8 @@ export function Hero() {
   );
 }
 
-/* Country ticker: the regions we recruit for (Asia, Middle East, Europe), each a label followed by its countries.
-   Flags are SVGs in public/assets/images/flags/<code>.svg. A country with a guide in data/countries.ts links to it.
-   The list is drawn twice so the strip loops without a gap; only the first copy is read by screen readers
-   and reachable by keyboard. */
-const REGIONS: { name: string; countries: { code: string; name: string }[] }[] = [
-  {
-    name: "Asia",
-    countries: [
-      { code: "jp", name: "Japan" },
-      { code: "kr", name: "South Korea" },
-      { code: "sg", name: "Singapore" },
-      { code: "my", name: "Malaysia" },
-      { code: "mv", name: "Maldives" },
-    ],
-  },
-  {
-    name: "Middle East",
-    countries: [
-      { code: "ae", name: "UAE" },
-      { code: "sa", name: "Saudi Arabia" },
-      { code: "qa", name: "Qatar" },
-      { code: "kw", name: "Kuwait" },
-      { code: "om", name: "Oman" },
-      { code: "bh", name: "Bahrain" },
-    ],
-  },
-  {
-    name: "Europe",
-    countries: [
-      { code: "de", name: "Germany" },
-      { code: "ie", name: "Ireland" },
-      { code: "nl", name: "Netherlands" },
-      { code: "pl", name: "Poland" },
-      { code: "ro", name: "Romania" },
-      { code: "hr", name: "Croatia" },
-      { code: "mt", name: "Malta" },
-    ],
-  },
-];
-
-/* Country name -> guide slug, for the countries that have a guide page. */
-const GUIDE_SLUG = new Map(COUNTRY_SLUGS.map((slug) => [COUNTRIES[slug].name, slug]));
-
+/* Country ticker: each region (data/regions.ts) as a label followed by its countries.
+   The list is drawn twice so the strip loops without a gap; only the first copy is read by screen readers. */
 function CountryTicker() {
   return (
     <div className="hero-ticker" aria-label="Countries we recruit for in Asia, the Middle East and Europe">
@@ -124,25 +82,12 @@ function CountryTicker() {
             <span key={`${copy}-${region.name}`} className="ticker-region" aria-hidden={hidden}>
               {region.name}
             </span>,
-            ...region.countries.map((country) => {
-              const slug = GUIDE_SLUG.get(country.name);
-              const content = (
-                <>
-                  <img className="flag" src={`/assets/images/flags/${country.code}.svg`} alt="" width={36} height={24} />
-                  {country.name}
-                </>
-              );
-              const key = `${copy}-${country.code}`;
-              return slug ? (
-                <Link key={key} href={`/destinations/${slug}`} className="ticker-card" aria-hidden={hidden} tabIndex={copy > 0 ? -1 : undefined}>
-                  {content}
-                </Link>
-              ) : (
-                <span key={key} className="ticker-card" aria-hidden={hidden}>
-                  {content}
-                </span>
-              );
-            }),
+            ...region.countries.map((country) => (
+              <span key={`${copy}-${country.code}`} className="ticker-card" aria-hidden={hidden}>
+                <img className="flag" src={`/assets/images/flags/${country.code}.svg`} alt="" width={36} height={24} />
+                {country.name}
+              </span>
+            )),
           ]);
         })}
       </div>

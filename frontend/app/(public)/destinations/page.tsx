@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Destinations from "@/components/public/Destinations";
 import { Contact } from "@/components/public/Contact";
-import { COUNTRIES, COUNTRY_SLUGS } from "@/data/countries";
+import { REGIONS } from "@/data/regions";
 
 export const metadata: Metadata = {
   title: "Countries | Alpha Placement",
-  description: "Work visa routes, salaries and in-demand sectors in Germany, Ireland and the Netherlands.",
+  description: "Work visa routes and job categories across Asia, the Middle East and Europe.",
 };
 
 export default function CountriesPage() {
@@ -18,15 +18,15 @@ export default function CountriesPage() {
             <Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Countries</span>
           </nav>
           <h1>Where you can <span className="grad">work abroad.</span></h1>
-          <p className="lead">Compare the visa routes, salary thresholds and sectors in demand, then open a country guide for the full details.</p>
+          <p className="lead">Jobs across Asia, the Middle East and Europe. Pick a region to see its main routes and the countries we recruit for.</p>
           <div className="country-links">
-            {COUNTRY_SLUGS.map((slug) => (
-              <Link key={slug} href={`/destinations/${slug}`} className="btn btn-ghost btn-sm">{COUNTRIES[slug].name} guide</Link>
+            {REGIONS.map((r) => (
+              <Link key={r.id} href={`#${r.id}`} className="btn btn-ghost btn-sm">{r.name}</Link>
             ))}
           </div>
         </div>
       </section>
-      <Destinations stats={{ germany: COUNTRIES.germany.stats, ireland: COUNTRIES.ireland.stats, netherlands: COUNTRIES.netherlands.stats }} />
+      <Destinations />
       <Contact />
     </>
   );

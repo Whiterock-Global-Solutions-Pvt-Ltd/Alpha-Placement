@@ -7,7 +7,6 @@ import PortalChooser from "@/components/public/PortalChooser";
 import { Employers } from "@/components/public/Split";
 import Insights from "@/components/public/Insights";
 import { Faq, Contact } from "@/components/public/Contact";
-import { COUNTRIES } from "@/data/countries";
 import { publishedCountByIndustry } from "@/lib/data/jobs";
 
 export default async function Home() {
@@ -15,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Destinations stats={{ germany: COUNTRIES.germany.stats, ireland: COUNTRIES.ireland.stats, netherlands: COUNTRIES.netherlands.stats }} />
+      <Destinations />
       <Services />
       <Process />
       <Industries counts={counts} compact />

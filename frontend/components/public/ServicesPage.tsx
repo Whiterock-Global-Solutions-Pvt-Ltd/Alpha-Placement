@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon, { type IconName } from "../shared/Icon";
-import DestinationLink from "./DestinationLink";
 import ServiceSlider from "./ServiceSlider";
 import { INDUSTRIES } from "@/data/industries";
 
@@ -227,7 +226,6 @@ export function Pathways() {
                   </li>
                 ))}
               </ul>
-              <DestinationLink to={c.id} className="link-arrow">Full {c.name} guide</DestinationLink>
             </div>
           ))}
         </div>

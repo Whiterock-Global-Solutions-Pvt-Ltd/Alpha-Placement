@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import DestinationLink from "./DestinationLink";
 
 export default function Footer() {
   return (
@@ -20,9 +19,9 @@ export default function Footer() {
         </div>
         <div>
           <h4>Countries</h4>
-          <DestinationLink to="germany">Germany</DestinationLink>
-          <DestinationLink to="ireland">Ireland</DestinationLink>
-          <DestinationLink to="netherlands">Netherlands</DestinationLink>
+          <Link href="/destinations#asia">Asia</Link>
+          <Link href="/destinations#middle-east">Middle East</Link>
+          <Link href="/destinations#europe">Europe</Link>
         </div>
         <div>
           <h4>Your account</h4>

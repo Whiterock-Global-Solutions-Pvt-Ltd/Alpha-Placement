@@ -46,7 +46,7 @@ const ROLE_ICON: [RegExp, IconName][] = [
   [/automat|mechatron|process|metal/i, "gear"],
 ];
 const INDUSTRY_ICON: Record<string, IconName> = {
-  healthcare: "medical", engineering: "hardhat", industrial: "gear",
+  healthcare: "medical", construction: "hardhat", manufacturing: "gear",
   it: "laptop", logistics: "truck", hospitality: "chef",
 };
 
