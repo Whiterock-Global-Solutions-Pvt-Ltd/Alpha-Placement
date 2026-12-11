@@ -61,6 +61,7 @@ export function readJob(fd: FormData): Result<JobInput> {
     description: text(fd, "description", 5000),
     requirements: text(fd, "requirements", 3000),
     headcount: int(fd, "headcount", 1, 1000, 1),
+    min_experience: text(fd, "min_experience", 4) === "" ? null : int(fd, "min_experience", 0, 40),
   };
   if (j.title.length < 2) return "Please enter a job title.";
   if (!j.country) return "Please enter the country.";

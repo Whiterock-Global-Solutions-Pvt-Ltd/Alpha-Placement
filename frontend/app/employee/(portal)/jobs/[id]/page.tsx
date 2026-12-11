@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, PageHead } from "@/components/shared/PortalShell";
 import { ApplyForm } from "@/components/employee/forms";
 import { JobMeta } from "@/components/employee/JobTile";
+import JobFlyer from "@/components/employee/JobFlyer";
 import { requireUser } from "@/lib/auth";
 import { listMyApplications } from "@/lib/data/applications";
 import { getOpenJob } from "@/lib/data/jobs";
@@ -22,6 +23,7 @@ export default async function EmployeeJob({ params }: { params: Promise<{ id: st
       <PageHead title={job.title} sub={`${job.industry} · ${job.location || job.country}`} />
       <div className="detail-grid">
         <section className="panel">
+          {job.image && <JobFlyer src={job.image} alt={`${job.title}: photo or flyer`} />}
           <JobMeta job={job} full />
           <h2>About the job</h2>
           <p className="prewrap">{job.description}</p>

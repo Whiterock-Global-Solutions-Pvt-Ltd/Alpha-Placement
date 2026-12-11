@@ -1,41 +1,109 @@
 import Link from "next/link";
-import { Badge, PageHead, StatCard } from "@/components/shared/PortalShell";
+import { Badge } from "@/components/shared/PortalShell";
 import JobTile from "@/components/employee/JobTile";
 import { requireUser } from "@/lib/auth";
 import { listMyApplications } from "@/lib/data/applications";
 import { getMyEmployee } from "@/lib/data/employees";
 import { listOpenJobs } from "@/lib/data/jobs";
+import { listMyConversations } from "@/lib/data/messages";
 import { formatDate } from "@/lib/format";
 
-const PROFILE_FIELDS = ["phone", "occupation", "industry", "qualification", "languages", "current_country", "preferred_country", "about"] as const;
+/* Profile fields that count towards "profile completeness", with the words shown when one is missing. */
+const PROFILE_FIELDS = {
+  phone: "Phone", occupation: "Occupation", industry: "Industry", qualification: "Qualification",
+  languages: "Languages", current_country: "Current country", preferred_country: "Preferred country", about: "About you",
+} as const;
 
 export default async function EmployeeDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const user = await requireUser("employee");
-  const [me, apps] = await Promise.all([getMyEmployee(), listMyApplications()]);
+  await requireUser("employee");
+  const [me, apps, threads] = await Promise.all([getMyEmployee(), listMyApplications(), listMyConversations()]);
   const appliedTo = new Set(apps.map((a) => a.job_id));
   const industryLabel = me.industry || "all industries"; // empty for new Google sign-ups
   const industryJobs = await listOpenJobs({ industry: me.industry });
-  const matches = industryJobs.filter((j) => !appliedTo.has(j.id)).slice(0, 4);
+  const matches = industryJobs.filter((j) => !appliedTo.has(j.id)).slice(0, 6);
   const active = apps.filter((a) => a.status !== "rejected" && a.status !== "withdrawn");
-  const complete = Math.round((PROFILE_FIELDS.filter((f) => String(me[f] ?? "").trim()).length / PROFILE_FIELDS.length) * 100);
+  const missing = (Object.keys(PROFILE_FIELDS) as (keyof typeof PROFILE_FIELDS)[]).filter((f) => !String(me[f] ?? "").trim());
+  const total = Object.keys(PROFILE_FIELDS).length;
+  const complete = Math.round(((total - missing.length) / total) * 100);
+  const unread = threads.reduce((n, t) => n + t.unread, 0);
   const { welcome } = await searchParams;
 
   return (
     <>
-      <PageHead
-        title={`Hello, ${me.name.split(" ")[0]}`}
-        sub={welcome ? "Your account is ready. Complete your profile and start applying." : "Here is where your applications stand."}
-      />
+      <section className="welcome-banner">
+        <div className="welcome-text">
+          <h1>Welcome, {me.name.split(" ")[0]}!</h1>
+          <p>{welcome ? "Your account is ready. Complete your profile and start applying." : "Here is where your job search stands today."}</p>
+        </div>
+        <div className="banner-stats">
+          <Link href="/employee/applications"><strong>{active.length}</strong><span>Active applications</span></Link>
+          <Link href={`/employee/jobs?industry=${encodeURIComponent(me.industry)}`}><strong>{industryJobs.length}</strong><span>Open jobs in {industryLabel}</span></Link>
+          <Link href="/employee/messages"><strong>{unread}</strong><span>Unread messages</span></Link>
+        </div>
+        <Link href="/employee/jobs" className="btn btn-white btn-sm">Browse jobs</Link>
+      </section>
 
-      <div className="stat-grid">
-        <StatCard label="Active applications" value={active.length} href="/employee/applications" />
-        <StatCard label={`Open jobs in ${industryLabel}`} value={industryJobs.length} href={`/employee/jobs?industry=${encodeURIComponent(me.industry)}`} />
-        <StatCard label="Profile complete" value={`${complete}%`} href="/employee/profile" />
+      <div className="dash-cols">
+        <section className="panel">
+          <h2>Profile completeness</h2>
+          <div className="profile-meter">
+            <div className="meter-ring" style={{ "--p": complete } as React.CSSProperties} role="img" aria-label={`Profile ${complete}% complete`}>
+              <span>{complete}%</span>
+            </div>
+            <div>
+              {missing.length ? (
+                <>
+                  <p className="muted">Still missing:</p>
+                  <ul className="meter-missing">{missing.map((f) => <li key={f}>{PROFILE_FIELDS[f]}</li>)}</ul>
+                  <Link href="/employee/profile" className="btn btn-primary btn-sm">Complete your profile</Link>
+                </>
+              ) : (
+                <p className="muted">Your profile is complete. Keep it up to date when your experience changes.</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Messages {unread > 0 && <span className="count">{unread} new</span>}</h2>
+            <Link href="/employee/messages" className="link-arrow">All</Link>
+          </div>
+          {threads.length ? (
+            <ul className="mini-list">
+              {threads.slice(0, 3).map((t) => (
+                <li key={t.id} className={t.unread ? "is-unread" : undefined}>
+                  <Link href={`/employee/messages/${t.id}`}>{t.subject}</Link>
+                  <small>{formatDate(t.last_message_at)}{t.unread > 0 && ` · ${t.unread} new`}</small>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">No messages yet. Our team will write to you here.</p>
+          )}
+          <Link href="/employee/messages/new" className="btn btn-ghost btn-sm">Ask us a question</Link>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2>My applications</h2>
+            <Link href="/employee/applications" className="link-arrow">All</Link>
+          </div>
+          {apps.length ? (
+            <ul className="mini-list">
+              {apps.slice(0, 4).map((a) => (
+                <li key={a.id}>
+                  <Link href={`/employee/jobs/${a.job_id}`}>{a.job_title}</Link>
+                  <small>{a.job_location || a.job_country} · {formatDate(a.created_at)}</small>
+                  <Badge status={a.status} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">You have not applied for any jobs yet.</p>
+          )}
+        </section>
       </div>
-
-      {complete < 100 && (
-        <p className="notice notice-info">A complete profile helps us match you faster. <Link href="/employee/profile">Finish your profile →</Link></p>
-      )}
 
       <section className="panel">
         <div className="panel-head">
@@ -45,32 +113,10 @@ export default async function EmployeeDashboard({ searchParams }: { searchParams
         {matches.length ? (
           <div className="job-tiles">{matches.map((j) => <JobTile key={j.id} job={j} />)}</div>
         ) : (
-          <p className="empty">No new jobs in {industryLabel} right now. <Link href="/employee/jobs">Browse other industries</Link>.</p>
-        )}
-      </section>
-
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Recent applications</h2>
-          <Link href="/employee/applications" className="link-arrow">All applications</Link>
-        </div>
-        {apps.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Job</th><th>Applied</th><th>Status</th></tr></thead>
-              <tbody>
-                {apps.slice(0, 5).map((a) => (
-                  <tr key={a.id}>
-                    <td><Link href={`/employee/jobs/${a.job_id}`}>{a.job_title}</Link><small>{a.job_location || a.job_country}</small></td>
-                    <td>{formatDate(a.created_at)}</td>
-                    <td><Badge status={a.status} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="empty-cta">
+            <p>No new jobs in {industryLabel} right now. Look at other industries, or ask us to tell you when a job comes in.</p>
+            <Link href="/employee/jobs" className="btn btn-primary btn-sm">Browse all jobs</Link>
           </div>
-        ) : (
-          <p className="empty">You have not applied for any jobs yet.</p>
         )}
       </section>
     </>

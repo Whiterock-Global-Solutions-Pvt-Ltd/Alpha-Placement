@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PageHead, StatCard } from "@/components/shared/PortalShell";
 import VacancyTable from "@/components/employer/VacancyTable";
 import { requireUser } from "@/lib/auth";
 import { getMyEmployer } from "@/lib/data/employers";
@@ -12,20 +11,24 @@ export default async function EmployerDashboard({ searchParams }: { searchParams
 
   return (
     <>
-      <PageHead title={me.company} sub={welcome ? "Your employer account is ready. Post your first vacancy to get started." : `Welcome back, ${me.name.split(" ")[0]}.`}>
-        <Link href="/employer/vacancies/new" className="btn btn-primary btn-sm">Post a vacancy</Link>
-      </PageHead>
+      <section className="welcome-banner">
+        <div className="welcome-text">
+          <h1>Welcome, {me.name.split(" ")[0]}!</h1>
+          <p>{welcome ? "Your employer account is ready. Post your first vacancy to get started." : `${me.company}: here is how your vacancies are doing.`}</p>
+        </div>
+        <div className="banner-stats">
+          <Link href="/employer/vacancies"><strong>{jobs.filter((j) => j.status === "published").length}</strong><span>Published vacancies</span></Link>
+          <Link href="/employer/vacancies"><strong>{jobs.filter((j) => j.status === "pending").length}</strong><span>Awaiting review</span></Link>
+          <Link href="/employer/vacancies"><strong>{jobs.reduce((n, j) => n + j.applicants, 0)}</strong><span>Applicants</span></Link>
+        </div>
+        <Link href="/employer/vacancies/new" className="btn btn-white btn-sm">Post a vacancy</Link>
+      </section>
 
       {!me.verified && (
         <p className="notice notice-info">Our team will contact you to verify your company. You can post vacancies now; they are published after review.</p>
       )}
 
-      <div className="stat-grid">
-        <StatCard label="Published vacancies" value={jobs.filter((j) => j.status === "published").length} href="/employer/vacancies" />
-        <StatCard label="Awaiting review" value={jobs.filter((j) => j.status === "pending").length} href="/employer/vacancies" />
-        <StatCard label="Applicants" value={jobs.reduce((n, j) => n + j.applicants, 0)} />
-      </div>
-
+      <div className="dash-split">
       <section className="panel">
         <div className="panel-head">
           <h2>Recent vacancies</h2>
@@ -45,6 +48,7 @@ export default async function EmployerDashboard({ searchParams }: { searchParams
           <li><b>You interview.</b> We send you a shortlist and support the permit process.</li>
         </ol>
       </section>
+      </div>
     </>
   );
 }

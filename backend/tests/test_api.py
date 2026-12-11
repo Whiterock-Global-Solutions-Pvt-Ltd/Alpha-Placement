@@ -310,3 +310,83 @@ class AdminSetupTests(TestCase):
         self.assertEqual(c.post(self.URL, {**self.BODY, "password": "short"}, format="json").status_code, 400)
         self.assertEqual(c.post(self.URL, {**self.BODY, "name": ""}, format="json").status_code, 400)
         self.assertFalse(User.objects.exists())
+
+
+@override_settings(MEDIA_ROOT=__import__("tempfile").mkdtemp(prefix="alpha-test-media-"))
+class JobImageTests(TestCase):
+    """Admins add a photo or flyer to a job; everyone who can see the job gets its URL."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser("admin@alpha.test", PASSWORD)
+        cls.job = Job.objects.create(**JOB, status=Job.Status.PUBLISHED)
+
+    def setUp(self):
+        cache.clear()
+        self.c = APIClient()
+        self.c.force_authenticate(self.admin)
+
+    @staticmethod
+    def png(name="flyer.png"):
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 20), (31, 79, 224)).save(buf, "PNG")
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+    def test_upload_replace_remove(self):
+        url = f"/api/v1/admin/jobs/{self.job.id}/image/"
+        r = self.c.post(url, {"image": self.png()}, format="multipart")
+        self.assertEqual(r.status_code, 200, r.content)
+        first = r.json()["image"]
+        self.assertTrue(first.startswith("http://testserver/media/jobs/") and first.endswith(".png"), first)
+        old_path = Job.objects.get(pk=self.job.pk).image.path
+        # Replacing deletes the old file.
+        r = self.c.post(url, {"image": self.png()}, format="multipart")
+        self.assertNotEqual(r.json()["image"], first)
+        self.assertFalse(__import__("os").path.exists(old_path))
+        # Employees see the image URL on the published job.
+        emp = User.objects.create_user("e@x.test", PASSWORD, role="employee", name="E")
+        ec = APIClient(); ec.force_authenticate(emp)
+        self.assertTrue(ec.get(f"/api/v1/jobs/{self.job.id}/").json()["image"])
+        # Remove.
+        r = self.c.delete(url)
+        self.assertIsNone(r.json()["image"])
+
+    def test_rejects_non_images_and_non_admins(self):
+        url = f"/api/v1/admin/jobs/{self.job.id}/image/"
+        fake = SimpleUploadedFile("x.png", b"not an image", content_type="image/png")
+        self.assertEqual(self.c.post(url, {"image": fake}, format="multipart").status_code, 400)
+        pdf = SimpleUploadedFile("x.pdf", b"%PDF-1.4", content_type="application/pdf")
+        self.assertEqual(self.c.post(url, {"image": pdf}, format="multipart").status_code, 400)
+        emp = User.objects.create_user("e2@x.test", PASSWORD, role="employee", name="E")
+        ec = APIClient(); ec.force_authenticate(emp)
+        self.assertEqual(ec.post(url, {"image": self.png()}, format="multipart").status_code, 403)
+
+
+class JobExperienceTests(TestCase):
+    """A job can state the minimum years of experience: empty (not stated), 0 (none needed) or 1-40."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser("admin@alpha.test", PASSWORD)
+
+    def setUp(self):
+        cache.clear()
+        self.c = APIClient()
+        self.c.force_authenticate(self.admin)
+
+    def test_min_experience(self):
+        r = self.c.post("/api/v1/admin/jobs/", {**JOB, "min_experience": 3}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(r.json()["min_experience"], 3)
+        url = f"/api/v1/admin/jobs/{r.json()['id']}/"
+        for value in (0, None):
+            r = self.c.patch(url, {"min_experience": value}, format="json")
+            self.assertEqual(r.json()["min_experience"], value, r.content)
+        for bad in (-1, 41):
+            r = self.c.patch(url, {"min_experience": bad}, format="json")
+            self.assertEqual(r.status_code, 400, r.content)
+        # Left out: stays as it was (null), and old jobs without it still load.
+        r = self.c.post("/api/v1/admin/jobs/", JOB, format="json")
+        self.assertIsNone(r.json()["min_experience"])

@@ -5,11 +5,15 @@ import type { JobStatus } from "../constants";
 export type Job = {
   id: number; title: string; country: string; location: string; industry: string; route: string;
   contract: string; salary: string; description: string; requirements: string; headcount: number;
+  /** Minimum years of experience; null if not stated, 0 if none is needed. */
+  min_experience: number | null;
   status: JobStatus; employer_id: number | null; created_at: string; updated_at: string; published_at: string | null;
   company: string | null; applicants: number;
+  /** Full URL of the job photo or flyer, or null. */
+  image: string | null;
 };
 
-export type JobInput = Pick<Job, "title" | "country" | "location" | "industry" | "route" | "contract" | "salary" | "description" | "requirements" | "headcount">;
+export type JobInput = Pick<Job, "title" | "country" | "location" | "industry" | "route" | "contract" | "salary" | "description" | "requirements" | "headcount" | "min_experience">;
 
 type JobFilter = { status?: string; industry?: string; country?: string; q?: string; employerId?: number };
 
@@ -30,6 +34,17 @@ export async function createJob(j: JobInput, status: JobStatus, employerId: numb
 
 export async function updateJob(id: number, j: JobInput, status: JobStatus, employerId: number | null) {
   await api(`/admin/jobs/${id}/`, { method: "PATCH", body: { ...j, status, employer_id: employerId } });
+}
+
+/** Add or replace the job photo/flyer (JPG, PNG or WebP, up to 5 MB). */
+export async function setJobImage(id: number, file: File) {
+  const fd = new FormData();
+  fd.append("image", file, file.name);
+  await api(`/admin/jobs/${id}/image/`, { method: "POST", body: fd });
+}
+
+export async function removeJobImage(id: number) {
+  await api(`/admin/jobs/${id}/image/`, { method: "DELETE" });
 }
 
 export async function setJobStatus(id: number, status: JobStatus) {

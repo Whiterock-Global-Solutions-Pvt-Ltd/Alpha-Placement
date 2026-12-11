@@ -4,6 +4,7 @@ from django.core.validators import FileExtensionValidator
 MAX_DOCUMENT_MB = 5
 
 document_extension_validator = FileExtensionValidator(["pdf", "doc", "docx"])
+image_extension_validator = FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
 image_or_pdf_validator = FileExtensionValidator(["pdf", "jpg", "jpeg", "png"])
 
 

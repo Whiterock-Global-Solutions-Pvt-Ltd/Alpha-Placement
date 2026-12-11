@@ -4,6 +4,8 @@ from django.utils import timezone
 
 from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES
 from apps.core.models import TimeStampedModel
+from apps.core.storage import public_storage
+from apps.core.uploads import job_image_path
 
 
 class Job(TimeStampedModel):
@@ -29,6 +31,11 @@ class Job(TimeStampedModel):
     description = models.TextField(max_length=5000)
     requirements = models.TextField(max_length=3000, blank=True, help_text="One requirement per line")
     headcount = models.PositiveIntegerField(default=1)
+    # Minimum years of work experience. Null: not stated (not shown); 0: no experience needed.
+    min_experience = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Optional photo or flyer, shown on the job card and in full on the job page.
+    # Local disk (backend/media/jobs/) in development; the S3 public/ prefix when USE_S3=True.
+    image = models.ImageField(upload_to=job_image_path, storage=public_storage, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     published_at = models.DateTimeField(null=True, blank=True)
 
