@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RowLink from "@/components/shared/RowLink";
 import { Badge, PageHead } from "@/components/shared/PortalShell";
 import FilterBar from "@/components/shared/FilterBar";
 import { requireUser } from "@/lib/auth";
@@ -32,7 +33,7 @@ export default async function AdminEmployers({ searchParams }: { searchParams: P
               <thead><tr><th>Company</th><th>Contact</th><th>Hiring in</th><th>Industry</th><th>Vacancies</th><th>Joined</th><th>Status</th></tr></thead>
               <tbody>
                 {list.map((e) => (
-                  <tr key={e.id}>
+                  <RowLink key={e.id} href={`/admin/employers/${e.id}`}>
                     <td><Link href={`/admin/employers/${e.id}`}>{e.company}</Link><small>{e.company_size} employees</small></td>
                     <td>{e.name}<small>{e.email}</small></td>
                     <td>{e.country}</td>
@@ -43,7 +44,7 @@ export default async function AdminEmployers({ searchParams }: { searchParams: P
                       {e.verified ? <Badge status="verified" label="Verified" /> : <Badge status="pending" label="Not verified" />}
                       {e.status === "suspended" && <> <Badge status="suspended" /></>}
                     </td>
-                  </tr>
+                  </RowLink>
                 ))}
               </tbody>
             </table>

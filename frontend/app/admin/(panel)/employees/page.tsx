@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RowLink from "@/components/shared/RowLink";
 import { Badge, PageHead } from "@/components/shared/PortalShell";
 import FilterBar from "@/components/shared/FilterBar";
 import { requireUser } from "@/lib/auth";
@@ -33,7 +34,7 @@ export default async function AdminEmployees({ searchParams }: { searchParams: P
               <thead><tr><th>Name</th><th>Phone</th><th>Occupation</th><th>Experience</th><th>Destination</th><th>Applications</th><th>Joined</th><th>Account</th></tr></thead>
               <tbody>
                 {people.map((p) => (
-                  <tr key={p.id}>
+                  <RowLink key={p.id} href={`/admin/employees/${p.id}`}>
                     <td><Link href={`/admin/employees/${p.id}`}>{p.name}</Link><small>{p.email}</small></td>
                     <td>{p.phone}</td>
                     <td>{p.occupation}<small>{p.industry}</small></td>
@@ -42,7 +43,7 @@ export default async function AdminEmployees({ searchParams }: { searchParams: P
                     <td>{p.applications}</td>
                     <td>{formatDate(p.created_at)}</td>
                     <td><Badge status={p.status} /></td>
-                  </tr>
+                  </RowLink>
                 ))}
               </tbody>
             </table>

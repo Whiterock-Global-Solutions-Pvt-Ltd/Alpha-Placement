@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RowLink from "@/components/shared/RowLink";
 import { changeJobStatus } from "@/actions/admin";
 import { Badge, PageHead } from "@/components/shared/PortalShell";
 import FilterBar from "@/components/shared/FilterBar";
@@ -38,7 +39,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
               <thead><tr><th>Job</th><th>Industry</th><th>Employer</th><th>Applicants</th><th>Updated</th><th>Status</th><th>Quick action</th></tr></thead>
               <tbody>
                 {jobs.map((j) => (
-                  <tr key={j.id}>
+                  <RowLink key={j.id} href={`/admin/jobs/${j.id}`}>
                     <td><Link href={`/admin/jobs/${j.id}`}>{j.title}</Link><small>{j.location || j.country}</small></td>
                     <td>{j.industry}</td>
                     <td>{j.company ?? "—"}</td>
@@ -50,7 +51,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
                         j.status === "published" ? [{ value: "closed", label: "Close" }] : [{ value: "published", label: "Publish" }]
                       } />
                     </td>
-                  </tr>
+                  </RowLink>
                 ))}
               </tbody>
             </table>

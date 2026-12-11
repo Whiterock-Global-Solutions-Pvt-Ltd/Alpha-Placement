@@ -51,7 +51,6 @@ copy .env.example .env          # then set DJANGO_SECRET_KEY and POSTGRES_PASSWO
 docker compose up -d db         # starts PostgreSQL on localhost:55432
 
 python manage.py migrate        # creates the tables
-python manage.py seed_jobs      # adds the 7 starter jobs (only if there are none)
 python manage.py createsuperuser
 python manage.py runserver 8000
 ```
@@ -162,4 +161,4 @@ background work (emails, exports), and a search engine such as Meilisearch.
 
 
 
-In backend/, run docker compose up -d db, then .venv\Scripts\activate, then python manage.py migrate, python manage.py seed_jobs and python manage.py createsuperuser.
+In backend/, run docker compose up -d db, then .venv\Scripts\activate, then python manage.py migrate and python manage.py createsuperuser.

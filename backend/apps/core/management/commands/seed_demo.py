@@ -10,7 +10,6 @@ unless --allow-production is given.
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -51,12 +50,6 @@ EMPLOYERS = [
         "website": "https://liffeytech.example", "company_size": "51–250", "verified": False,
         "about": "Software house building payment systems for European banks."}},
 ]
-
-# Minimum years of experience for the starter jobs (only filled in where it is still empty).
-STARTER_EXPERIENCE = {
-    "Registered Nurse": 2, "Mechanical Engineer": 3, "Electrician": 3, "Software Developer": 2,
-    "Chef de Partie": 3, "Truck Driver (CE)": 2, "Industrial Maintenance Technician": 3,
-}
 
 VACANCIES = [
     ("hr@rheinbau.demo.test", Job.Status.PUBLISHED, {
@@ -128,12 +121,6 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def seed(self, password):
-        if not Job.objects.exists():
-            call_command("seed_jobs", stdout=self.stdout)
-        filled = 0
-        for title, years in STARTER_EXPERIENCE.items():
-            filled += Job.objects.filter(title=title, min_experience__isnull=True).update(min_experience=years)
-
         users = {}
         created = 0
         for row, role, model in [*((r, Role.EMPLOYEE, EmployeeProfile) for r in EMPLOYEES),
@@ -177,7 +164,7 @@ class Command(BaseCommand):
             convo.save(update_fields=["last_message_at"])
 
         self.stdout.write(self.style.SUCCESS(
-            f"Demo data ready: {created} new accounts, experience filled on {filled} starter jobs."))
+            f"Demo data ready: {created} new accounts."))
         if created:
             self.stdout.write(f"New demo accounts use the password: {password}")
         self.stdout.write("Logins: " + ", ".join(users))
