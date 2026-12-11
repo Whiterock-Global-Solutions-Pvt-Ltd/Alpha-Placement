@@ -8,6 +8,18 @@ export default function IconSprite() {
         <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="3" /><path d="M6 9v6M18 9v6" /></symbol>
         <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.8M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M2 18.5h20M4 18.5v-2.5a8 8 0 0 1 5.5-7.6M20 18.5v-2.5a8 8 0 0 0-5.5-7.6M9.5 13V6.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V13" /></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="6.5" /><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M4.9 4.9l2.5 2.5M16.6 16.6l2.5 2.5M4.9 19.1l2.5-2.5M16.6 7.4l2.5-2.5" /></symbol>
+        <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20M10 9l-2 1.5L10 12M14 9l2 1.5-2 1.5" /></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><path d="M13 16V6H3v10h1.5M8.5 16h7M19.5 16H21v-3.5L17.5 9H13" /><circle cx="6.5" cy="16" r="2" /><circle cx="17.5" cy="16" r="2" /></symbol>
+        <symbol id="i-chef" viewBox="0 0 24 24"><path d="M7 13.5a3.8 3.8 0 0 1-.4-7.5 5.5 5.5 0 0 1 10.8 0 3.8 3.8 0 0 1-.4 7.5V20H7zM7 16.5h10" /></symbol>
+        <symbol id="i-medical" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z" /></symbol>
+        <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 3.5a5 5 0 0 0-5.3 6.6L3.4 15.9a2 2 0 0 0 2.8 2.8l5.8-5.8a5 5 0 0 0 6.6-5.3l-2.9 2.9-2.6-.6-.6-2.6z" /></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.4-2.3-5.6-3.6-7.2-.4 1.8-1.4 3-2.6 3.4.4-3.2-.9-6.3-3.8-8.4.1 3.4-1.6 5.2-3.2 7.2C4.6 11.8 5 13.4 5 15.2 5 19.2 8 22 12 22z" /></symbol>
         <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></symbol>
         <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></symbol>
         <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>

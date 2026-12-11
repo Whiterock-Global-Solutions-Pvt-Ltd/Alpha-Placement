@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Job photos and flyers are uploaded through a form (server action). Default limit is 1 MB;
+    // Django accepts images up to 5 MB, plus room for the rest of the form.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   images: {
     // Smaller modern formats for every <Image>; the browser picks the first it supports.
     formats: ["image/avif", "image/webp"],

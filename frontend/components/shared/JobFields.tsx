@@ -14,9 +14,10 @@ export default function JobFields({ v }: { v: V }) {
         <label>Country<input name="country" defaultValue={v("country")} required list="job-countries" placeholder="e.g. Germany" /></label>
       </div>
       <datalist id="job-countries">{DESTINATION_NAMES.map((d) => <option key={d} value={d} />)}</datalist>
-      <div className="form-row">
+      <div className="form-row form-row-3">
         <label>City or region<input name="location" defaultValue={v("location")} placeholder="e.g. Bavaria, Germany" /></label>
         <label>Number of positions<input name="headcount" type="number" min={1} max={1000} defaultValue={v("headcount") || "1"} /></label>
+        <label>Minimum experience <small>(years)</small><input name="min_experience" type="number" min={0} max={40} defaultValue={v("min_experience")} placeholder="Any" /></label>
       </div>
       <div className="form-row">
         <Select label="Contract" name="contract" options={CONTRACTS} value={v("contract")} />

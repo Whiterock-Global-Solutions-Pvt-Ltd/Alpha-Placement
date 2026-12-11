@@ -15,5 +15,9 @@ def employee_passport_path(instance, filename):
     return f"employees/{instance.user_id}/passport/{_random_name(filename)}"
 
 
+def job_image_path(instance, filename):
+    return f"jobs/{_random_name(filename)}"
+
+
 def employer_logo_path(instance, filename):
     return f"employers/{instance.user_id}/logo/{_random_name(filename)}"

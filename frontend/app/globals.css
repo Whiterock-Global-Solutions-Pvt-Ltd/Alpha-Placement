@@ -676,6 +676,8 @@ details p { padding: 0 22px 18px; margin: 0; color: var(--muted); }
 .contact-info b { color: var(--navy); }
 .contact-form { background: var(--white); padding: 34px; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-row-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 960px) { .form-row-3 { grid-template-columns: 1fr 1fr; } .form-row-3 > :first-child { grid-column: 1 / -1; } }
 .contact-form label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 16px; color: var(--navy); }
 .contact-form input, .contact-form select, .contact-form textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; background: var(--tint); }
 .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 2px solid var(--cyan); border-color: transparent; background: var(--white); }
@@ -1103,3 +1105,183 @@ a.stat:hover { border-color: rgba(31, 79, 224, .35); box-shadow: var(--shadow); 
 .recipient-tools input { flex: 1 1 260px; margin-top: 0 !important; }
 .recipient-picker select { min-height: 260px; }
 .recipient-picker small { display: block; margin-top: 8px; }
+
+/* =====================================================================
+   ACCOUNT AREA: employee and employer portals inside the website
+   (website header and footer, account menu card on the left).
+   Wider than the public pages and compact, so a dashboard fits on one screen.
+   ===================================================================== */
+.account-wide .container { width: min(1720px, 100% - 4rem); }
+.nav-account { display: inline-flex; align-items: center; gap: 8px; }
+.nav-account .ic { width: 16px; height: 16px; }
+
+.account-page { background: var(--tint); padding: 22px 0 48px; min-height: 70vh; }
+.account-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; align-items: start; }
+.account-main { min-width: 0; }
+.account-main .panel { padding: 18px 20px; margin-bottom: 18px; border-radius: 14px; }
+.account-main .panel h2 { font-size: 1.02rem; margin-bottom: 12px; }
+.account-main .panel-head { margin-bottom: 10px; }
+.account-main .panel-head h2 { margin: 0; }
+.account-main .page-head { margin-bottom: 16px; }
+.account-main .job-tiles { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.account-main .job-tile { padding: 16px; }
+
+.account-side { position: sticky; top: 92px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.account-hello { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: linear-gradient(135deg, var(--blue), var(--cyan)); color: var(--white); }
+.account-employer .account-hello { background: linear-gradient(135deg, var(--navy), var(--purple)); }
+.account-avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .2); font-family: var(--font-head); font-weight: 700; }
+.account-who { min-width: 0; }
+.account-who small { display: block; font-family: var(--font-head); font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.account-who b { display: block; font-family: var(--font-head); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.account-group { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.account-group h3 { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 4px 0 2px; }
+.account-group a { display: flex; align-items: center; gap: 10px; margin: 0 -8px; padding: 6px 8px; border-radius: 8px; color: var(--ink); font-weight: 600; font-size: .9rem; transition: background .2s, color .2s; }
+.account-group a .ic { width: 17px; height: 17px; flex-shrink: 0; color: var(--blue); }
+.account-group a:hover { background: var(--tint); }
+.account-group a.active { background: #eaf0ff; color: var(--blue); }
+
+.account-logout { padding: 6px 16px 10px; }
+.account-logout button { display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.account-logout button:hover { color: var(--danger); }
+.account-logout .ic { width: 17px; height: 17px; }
+
+/* Dashboard: banner with key numbers, then cards side by side */
+.welcome-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; margin-bottom: 18px; padding: 18px 24px; border-radius: 14px; background: linear-gradient(135deg, var(--navy), var(--blue-dark)); color: var(--white); }
+.welcome-text { flex: 1 1 260px; min-width: 0; }
+.welcome-banner h1 { color: var(--white); font-size: clamp(1.25rem, 2vw, 1.6rem); margin: 0 0 .15em; }
+.welcome-banner p { margin: 0; color: #c9d5f2; font-size: .92rem; }
+.banner-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.banner-stats a { display: flex; flex-direction: column; min-width: 120px; max-width: 190px; padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); color: var(--white); transition: background .2s; }
+.banner-stats a:hover { background: rgba(255, 255, 255, .16); }
+.banner-stats strong { font-family: var(--font-head); font-size: 1.4rem; line-height: 1.2; }
+.banner-stats span { font-size: .76rem; color: #c9d5f2; line-height: 1.3; }
+.btn-white { background: var(--white); color: var(--navy); }
+.btn-white:hover { background: #e8eefc; }
+
+.dash-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+.dash-cols > .panel, .dash-split > .panel { margin-bottom: 0; }
+.dash-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.dash-cols .panel { display: flex; flex-direction: column; align-items: flex-start; }
+.dash-cols .panel > .panel-head { align-self: stretch; }
+.profile-meter { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.profile-meter p { margin-bottom: 6px; font-size: .88rem; }
+.meter-ring { --p: 0; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(var(--blue) calc(var(--p) * 1%), var(--line) 0); }
+.meter-ring span { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--white); font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; color: var(--navy); }
+.meter-missing { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0 0 12px; padding: 0; }
+.meter-missing li { padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); color: var(--muted); font-size: .74rem; }
+
+.mini-list { list-style: none; margin: 0 0 12px; padding: 0; align-self: stretch; }
+.mini-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.mini-list li:last-child { border-bottom: 0; }
+.mini-list a { grid-column: 1; font-weight: 600; font-size: .9rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-list li.is-unread a { color: var(--blue); font-weight: 700; }
+.mini-list small { grid-column: 1; color: var(--muted); font-size: .76rem; }
+.mini-list .badge { grid-column: 2; grid-row: 1 / span 2; }
+.dash-cols .panel > .empty { margin-bottom: 12px; font-size: .9rem; }
+.empty-cta { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+.empty-cta p { color: var(--muted); }
+
+@media (max-width: 1280px) {
+  .dash-cols { grid-template-columns: 1fr 1fr; }
+  .dash-cols .panel:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .account-wide .container { width: calc(100% - 2rem); }
+  .account-page { padding: 14px 0 40px; }
+  .account-grid { grid-template-columns: 1fr; gap: 14px; }
+  .account-side { position: static; }
+  .account-hello { padding: 12px 14px; }
+  .account-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 10px; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .account-group { display: contents; }
+  .account-group h3 { display: none; }
+  .account-group a { flex-shrink: 0; margin: 0; padding: 7px 12px; font-size: .86rem; }
+  .account-logout { padding: 2px 14px 6px; }
+  .dash-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .dash-cols { grid-template-columns: 1fr; }
+  .welcome-banner { padding: 16px; }
+  .banner-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .banner-stats a { min-width: 0; max-width: none; padding: 8px 10px; }
+}
+
+/* Password box with a show/hide eye button */
+.pw-field { position: relative; display: block; margin-top: 6px; }
+.ap-form .pw-field input:not([type="checkbox"]) { margin-top: 0; padding-right: 46px; }
+.pw-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.pw-toggle:hover { color: var(--blue); background: rgba(31, 79, 224, .08); }
+.pw-toggle:focus-visible { outline: 2px solid var(--cyan); }
+.pw-toggle .ic { width: 20px; height: 20px; }
+/* Hide the browser's own reveal button (Edge) so there is only one eye. */
+.pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; }
+
+/* Job photo or flyer: top half of the job card, full image on the job page */
+.job-tile { position: relative; }
+.job-tile.has-image { padding: 0; overflow: hidden; }
+.job-tile.has-image .job-tile-body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
+.job-tile:not(.has-image) .job-tile-body { display: flex; flex-direction: column; flex: 1; }
+.job-tile-img { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tint); border-bottom: 1px solid var(--line); }
+.job-tile-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .3s; }
+.job-tiles { align-items: stretch; } /* every card has the same-size cover, so cards in a row share one height */
+.job-tile:hover .job-tile-img img { transform: scale(1.03); }
+.job-tile-link::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* whole card opens the job */
+/* Cover for a job without a photo: brand gradient per industry, a large icon and the country. */
+.job-cover { display: flex; align-items: flex-end; padding: 14px 16px; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); --c1: #0f1f45; --c2: #1f4fe0; }
+.job-cover::before, .job-cover::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); }
+.job-cover::before { width: 70%; aspect-ratio: 1; right: -18%; top: -38%; }
+.job-cover::after { width: 40%; aspect-ratio: 1; right: 22%; bottom: -30%; background: rgba(255,255,255,.06); }
+.job-cover .job-cover-icon { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 34%; height: auto; aspect-ratio: 1; max-width: 96px; opacity: .9; stroke-width: 1.4; transition: transform .3s; }
+.job-tile:hover .job-cover .job-cover-icon { transform: translateY(-50%) scale(1.06); }
+.job-cover-place { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(4px); }
+.job-cover-place .ic { width: 15px; height: 15px; }
+.job-cover-place { max-width: calc(66% - 16px); }
+.job-cover-place span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.job-cover-healthcare { --c1: #0b5a6e; --c2: #0fa3c8; }
+.job-cover-engineering { --c1: #0f1f45; --c2: #3a5bd9; }
+.job-cover-industrial { --c1: #1238b0; --c2: #0fa3c8; }
+.job-cover-it { --c1: #2a1d6e; --c2: #1f4fe0; }
+.job-cover-logistics { --c1: #0f1f45; --c2: #0f7fa8; }
+.job-cover-hospitality { --c1: #1d4f5c; --c2: #2b9b8a; }
+.job-tile:hover h3 a { color: var(--blue); }
+.job-tile .link-arrow { color: var(--blue); }
+
+.job-flyer { display: block; width: 100%; padding: 0; font: inherit; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--tint); cursor: zoom-in; }
+.job-flyer img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; margin: 0 auto; }
+.lightbox { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; overflow: hidden; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(10, 14, 24, .86); }
+.lightbox img { max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.5); cursor: zoom-out; }
+.lightbox-close { position: fixed; top: 16px; right: 16px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #111827; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.lightbox-close:hover { background: #eef1f6; }
+.lightbox-close .ic { width: 22px; height: 22px; }
+
+.image-picker { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 4px; margin: 0 0 18px; }
+.image-picker legend { font-weight: 600; font-size: .88rem; color: var(--navy); padding: 0 6px; }
+.image-picker legend small { font-weight: 400; color: var(--muted); }
+.image-picker-body { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+.image-picker-preview { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px dashed var(--line); border-radius: 10px; overflow: hidden; background: var(--tint); color: var(--muted); font-size: .85rem; }
+.image-picker-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ap-form .image-picker input[type="file"] { padding: 9px 12px; background: var(--white); }
+@media (max-width: 600px) { .image-picker-body { grid-template-columns: 1fr; } }
+
+/* ---------- EMPLOYEE CV (profile page) ---------- */
+.cv-box { display: grid; gap: 14px; }
+.cv-file { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--tint); }
+.cv-file-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--white); color: var(--blue); flex-shrink: 0; }
+.cv-file-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.cv-file-text strong { color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-file-text span { font-size: .84rem; color: var(--muted); }
+.cv-file-actions { display: flex; gap: 8px; align-items: center; }
+.cv-file-actions form { margin: 0; }
+.cv-empty { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); }
+.cv-empty .ic { color: var(--blue); }
+.ap-form.cv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ap-form.cv-form .notice { flex-basis: 100%; margin: 0; }
+.ap-form .cv-pick { position: relative; flex: 1; min-width: 240px; margin: 0; display: flex; align-items: center; padding: 12px 16px; border: 1.5px dashed var(--line); border-radius: 12px; cursor: pointer; transition: border-color .2s, background .2s; }
+.ap-form .cv-pick:hover, .ap-form .cv-pick:focus-within { border-color: var(--blue); background: var(--tint); }
+.ap-form .cv-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }
+.cv-pick-text { display: grid; gap: 2px; }
+.cv-pick-text strong { font-weight: 600; color: var(--navy); font-size: .92rem; word-break: break-all; }
+.cv-pick-text small { color: var(--muted); font-weight: 400; }
+@media (max-width: 600px) { .cv-file { flex-wrap: wrap; } .cv-file-actions { width: 100%; } }

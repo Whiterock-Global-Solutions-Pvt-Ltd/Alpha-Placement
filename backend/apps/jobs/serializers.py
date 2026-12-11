@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.accounts.models import User
 from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES, Role
-from apps.core.validators import messages
+from apps.core.validators import image_extension_validator, messages, validate_file_size
 
 from .models import Job
 
@@ -17,17 +17,20 @@ class JobSerializer(serializers.ModelSerializer):
     industry = serializers.ChoiceField(choices=INDUSTRY_CHOICES)
     contract = serializers.ChoiceField(choices=CONTRACT_CHOICES, allow_blank=True, required=False)
     headcount = serializers.IntegerField(min_value=1, max_value=1000, required=False)
+    min_experience = serializers.IntegerField(min_value=0, max_value=40, allow_null=True, required=False)
     employer_id = serializers.PrimaryKeyRelatedField(
         source="employer", queryset=User.objects.filter(role=Role.EMPLOYER), allow_null=True, required=False,
     )
     company = serializers.CharField(source="employer.employer_profile.company", read_only=True, default=None)
     applicants = serializers.SerializerMethodField()
+    # Full URL of the photo or flyer, or null. Uploaded separately (POST /admin/jobs/{id}/image/).
+    image = serializers.ImageField(read_only=True)
 
     class Meta:
         model = Job
         fields = [
             "id", "title", "country", "location", "industry", "route", "contract", "salary",
-            "description", "requirements", "headcount", "status", "employer_id", "company",
+            "description", "requirements", "headcount", "min_experience", "image", "status", "employer_id", "company",
             "applicants", "published_at", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "published_at", "created_at", "updated_at"]
@@ -35,6 +38,13 @@ class JobSerializer(serializers.ModelSerializer):
     def get_applicants(self, obj):
         count = getattr(obj, "applicants_count", None)
         return count if count is not None else obj.applications.exclude(status="withdrawn").count()
+
+
+class JobImageSerializer(serializers.Serializer):
+    image = serializers.ImageField(
+        validators=[image_extension_validator, validate_file_size],
+        error_messages={"required": "Please choose an image.", "invalid_image": "This file is not a valid image."},
+    )
 
 
 class EmployerJobSerializer(JobSerializer):

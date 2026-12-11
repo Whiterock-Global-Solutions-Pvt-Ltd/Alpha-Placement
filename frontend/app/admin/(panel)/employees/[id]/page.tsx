@@ -43,8 +43,7 @@ export default async function AdminEmployee({ params }: { params: Promise<{ id: 
         <div><dt>Experience</dt><dd>{p.experience_years} years</dd></div>
         <div><dt>Qualification</dt><dd>{p.qualification || "—"}</dd></div>
         <div><dt>Languages</dt><dd>{p.languages || "—"}</dd></div>
-        <div><dt>CV</dt><dd>{p.cv ? <a href={p.cv} target="_blank" rel="noopener noreferrer">Open CV</a> : "Not uploaded"}</dd></div>
-        <div><dt>Passport</dt><dd>{p.passport ? <a href={p.passport} target="_blank" rel="noopener noreferrer">Open passport</a> : "Not uploaded"}</dd></div>
+        <div><dt>CV</dt><dd>{p.cv ? <><a href={`/api/cv?employee=${p.id}`} target="_blank" rel="noopener">{p.cv.name}</a> <small className="muted">· {formatDate(p.cv.uploaded_at)}</small></> : "Not uploaded"}</dd></div>
         <div><dt>Joined</dt><dd>{formatDate(p.created_at)}</dd></div>
         <div><dt>Last log-in</dt><dd>{formatDate(p.last_login_at)}</dd></div>
       </dl>
@@ -71,7 +70,7 @@ export default async function AdminEmployee({ params }: { params: Promise<{ id: 
 
       <section className="panel">
         <h2>Profile</h2>
-        <AdminEmployeeForm values={p} />
+        <AdminEmployeeForm values={{ ...p, cv: null }} />
       </section>
     </>
   );

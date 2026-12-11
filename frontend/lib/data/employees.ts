@@ -6,9 +6,12 @@ export type Employee = {
   id: number; name: string; email: string; phone: string; status: UserStatus; created_at: string; last_login_at: string | null;
   current_country: string; occupation: string; industry: string; experience_years: number;
   qualification: string; languages: string; preferred_country: string; about: string;
-  cv: string | null; passport: string | null;
+  /** The uploaded CV, or null. Open the file itself through /api/cv (it is never a public link). */
+  cv: CvInfo | null; passport: string | null;
   applications: number;
 };
+
+export type CvInfo = { name: string; size: number; uploaded_at: string };
 
 export type EmployeeInput = Pick<Employee, "name" | "phone" | "current_country" | "occupation" | "industry" | "experience_years" | "qualification" | "languages" | "preferred_country" | "about">;
 
@@ -34,4 +37,14 @@ export async function getMyEmployee() {
 
 export async function updateMyEmployee(p: EmployeeInput) {
   await api("/employee/profile/", { method: "PATCH", body: p });
+}
+
+export async function uploadMyCv(file: File) {
+  const fd = new FormData();
+  fd.append("file", file, file.name);
+  await api("/employee/profile/cv/", { method: "POST", body: fd });
+}
+
+export async function removeMyCv() {
+  await api("/employee/profile/cv/", { method: "DELETE" });
 }

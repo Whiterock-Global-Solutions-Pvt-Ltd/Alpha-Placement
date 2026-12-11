@@ -1,6 +1,7 @@
 import { PageHead } from "@/components/shared/PortalShell";
 import { PasswordForm } from "@/components/shared/form-kit";
 import { EmployeeProfileForm } from "@/components/employee/forms";
+import CvUpload from "@/components/employee/CvUpload";
 import { requireUser } from "@/lib/auth";
 import { getMyEmployee } from "@/lib/data/employees";
 
@@ -19,7 +20,11 @@ export default async function EmployeeProfile({ searchParams }: { searchParams: 
           occupation so we can match you with jobs.
         </p>
       )}
-      <section className="panel"><EmployeeProfileForm values={me} /></section>
+      <section className="panel" id="cv">
+        <h2>Your CV</h2>
+        <CvUpload cv={me.cv} />
+      </section>
+      <section className="panel"><EmployeeProfileForm values={{ ...me, cv: null }} /></section>
       <section className="panel">
         <h2>{withPassword ? "Change password" : "Set a password"}</h2>
         {!withPassword && <p className="muted">You sign in with Google. Set a password if you also want to log in with your email.</p>}

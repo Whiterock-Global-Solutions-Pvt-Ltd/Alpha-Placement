@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Icon from "./Icon";
 import { changePassword, login, setupAdmin } from "@/actions/auth";
 import { STATUS_LABEL, type Role } from "@/lib/constants";
 import type { FormState } from "@/lib/form";
@@ -33,6 +34,19 @@ export function Submit({ pending, children, className = "btn btn-primary" }: { p
   return <button type="submit" className={className} disabled={pending}>{pending ? "Please wait…" : children}</button>;
 }
 
+/** A password box with an eye button to show or hide what was typed. */
+export function PasswordInput(props: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [show, setShow] = useState(false);
+  return (
+    <span className="pw-field">
+      <input {...props} type={show ? "text" : "password"} />
+      <button type="button" className="pw-toggle" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} title={show ? "Hide password" : "Show password"}>
+        <Icon name={show ? "eye-off" : "eye"} />
+      </button>
+    </span>
+  );
+}
+
 /** A labelled drop-down. key={value} makes it show a new starting value after an error. */
 export function Select({ label, name, options, value, blank, labels }: {
   label: string; name: string; options: readonly string[]; value: string; blank?: string; labels?: boolean;
@@ -50,8 +64,8 @@ export function Select({ label, name, options, value, blank, labels }: {
 export function PasswordFields() {
   return (
     <div className="form-row">
-      <label>Password<input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
-      <label>Confirm password<input name="confirm" type="password" required minLength={8} autoComplete="new-password" /></label>
+      <label>Password<PasswordInput name="password" required minLength={8} autoComplete="new-password" /></label>
+      <label>Confirm password<PasswordInput name="confirm" required minLength={8} autoComplete="new-password" /></label>
     </div>
   );
 }
@@ -72,7 +86,7 @@ export function LoginForm({ role }: { role: Role }) {
       <Notice state={state} />
       <input type="hidden" name="role" value={role} />
       <label>Email<input name="email" type="email" defaultValue={v("email")} key={v("email")} required autoComplete="email" autoFocus /></label>
-      <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
+      <label>Password<PasswordInput name="password" required autoComplete="current-password" /></label>
       <Submit pending={pending} className="btn btn-primary btn-block">Log in</Submit>
     </form>
   );
@@ -87,7 +101,7 @@ export function AdminSetupForm({ keyRequired }: { keyRequired: boolean }) {
       <label>Your name<input name="name" defaultValue={v("name")} key={`n${v("name")}`} required maxLength={120} autoComplete="name" autoFocus /></label>
       <label>Email<input name="email" type="email" defaultValue={v("email")} key={`e${v("email")}`} required autoComplete="email" /></label>
       <PasswordFields />
-      {keyRequired && <label>Setup key<input name="key" type="password" required autoComplete="off" /></label>}
+      {keyRequired && <label>Setup key<PasswordInput name="key" required autoComplete="off" /></label>}
       <Submit pending={pending} className="btn btn-primary btn-block">Create admin account</Submit>
     </form>
   );
@@ -99,8 +113,12 @@ export function PasswordForm({ hasPassword = true }: { hasPassword?: boolean }) 
   return (
     <form action={formAction} className="ap-form">
       <Notice state={state} />
-      {hasPassword && <label>Current password<input name="current" type="password" required autoComplete="current-password" /></label>}
-      <PasswordFields />
+      {/* Current, new and confirm side by side in one row (they stack on phones). */}
+      <div className={hasPassword ? "form-row form-row-3" : "form-row"}>
+        {hasPassword && <label>Current password<PasswordInput name="current" required autoComplete="current-password" /></label>}
+        <label>New password<PasswordInput name="password" required minLength={8} autoComplete="new-password" /></label>
+        <label>Confirm new password<PasswordInput name="confirm" required minLength={8} autoComplete="new-password" /></label>
+      </div>
       <Submit pending={pending} className="btn btn-ghost">{hasPassword ? "Change password" : "Set password"}</Submit>
     </form>
   );

@@ -7,7 +7,7 @@ from apps.accounts import views as accounts
 from apps.applications.views import AdminApplicationViewSet, MyApplicationViewSet
 from apps.core.views import health
 from apps.dashboard.views import admin_stats
-from apps.employees.views import AdminEmployeeViewSet, MyEmployeeProfileView
+from apps.employees.views import AdminEmployeeViewSet, MyCvView, MyEmployeeProfileView
 from apps.employers.views import AdminEmployerViewSet, MyEmployerProfileView
 from apps.enquiries.views import AdminEnquiryViewSet, CreateEnquiryView
 from apps.jobs.views import AdminJobViewSet, EmployerVacancyViewSet, JobViewSet, published_counts
@@ -48,6 +48,7 @@ urlpatterns = [
     path("auth/password/", accounts.ChangePasswordView.as_view(), name="change-password"),
     # Portals
     path("employee/profile/", MyEmployeeProfileView.as_view(), name="employee-profile"),
+    path("employee/profile/cv/", MyCvView.as_view(), name="employee-cv"),
     path("employer/profile/", MyEmployerProfileView.as_view(), name="employer-profile"),
     path("", include(portal.urls)),
     # Admin panel

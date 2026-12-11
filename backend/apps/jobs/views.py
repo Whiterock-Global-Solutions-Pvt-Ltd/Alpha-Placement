@@ -1,5 +1,5 @@
 from django.db.models import Count, Q
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from apps.core.permissions import IsAdminRole, IsEmployer
 
 from .models import Job
-from .serializers import EmployerJobSerializer, JobSerializer
+from .serializers import EmployerJobSerializer, JobImageSerializer, JobSerializer
 
 
 def jobs_queryset():
@@ -90,3 +90,24 @@ class AdminJobViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    def perform_destroy(self, instance):
+        instance.image.delete(save=False)
+        instance.delete()
+
+    @action(detail=True, methods=["post", "delete"])
+    def image(self, request, pk=None):
+        """POST (multipart, field "image"): add or replace the job photo/flyer. DELETE: remove it."""
+        job = self.get_object()
+        if request.method == "DELETE":
+            job.image.delete(save=False)
+            job.image = ""
+            job.save(update_fields=["image", "updated_at"])
+        else:
+            upload = JobImageSerializer(data=request.data)
+            upload.is_valid(raise_exception=True)
+            job.image.delete(save=False)  # the old file is not kept
+            job.image = upload.validated_data["image"]
+            job.save(update_fields=["image", "updated_at"])
+        job = self.get_queryset().get(pk=job.pk)  # with applicant counts again
+        return Response(self.get_serializer(job).data, status=status.HTTP_200_OK)

@@ -8,7 +8,7 @@ import { updateApplication } from "@/lib/data/applications";
 import { updateEmployee } from "@/lib/data/employees";
 import { setEmployerVerified, updateEmployer } from "@/lib/data/employers";
 import { deleteEnquiry, setEnquiryStatus } from "@/lib/data/enquiries";
-import { createJob, deleteJob, setJobStatus, updateJob } from "@/lib/data/jobs";
+import { createJob, deleteJob, removeJobImage, setJobImage, setJobStatus, updateJob } from "@/lib/data/jobs";
 import { deleteUser, setUserStatus } from "@/lib/data/users";
 import { keep, oneOf, text, type FormState } from "@/lib/form";
 import { readEmployee, readEmployer, readJob } from "@/lib/validation";
@@ -24,9 +24,21 @@ export async function saveJob(_: FormState, fd: FormData): Promise<FormState> {
   const status = oneOf(fd, "status", JOB_STATUSES);
   const employer = idOf(fd, "employer_id") || null;
 
-  const id = idOf(fd);
-  const failed = await attempt(() => (id ? updateJob(id, job, status, employer) : createJob(job, status, employer)), fd);
-  if (failed) return failed;
+  // Optional photo or flyer: checked here first so a bad file does not leave a half-saved job.
+  const upload = fd.get("image");
+  const image = upload instanceof File && upload.size > 0 ? upload : null;
+  if (image && !/^image\/(jpeg|png|webp)$/.test(image.type)) return { error: "The image must be a JPG, PNG or WebP file.", fields: keep(fd) };
+  if (image && image.size > 5 * 1024 * 1024) return { error: "The image is too large. The maximum is 5 MB.", fields: keep(fd) };
+
+  let id = idOf(fd);
+  const failed = await attempt(async () => {
+    if (id) await updateJob(id, job, status, employer);
+    else id = (await createJob(job, status, employer)).id;
+    if (image) await setJobImage(id, image);
+    else if (fd.get("remove_image")) await removeJobImage(id);
+  }, fd);
+  // If the job was created but the image failed, keep its id so the next save updates it (no duplicate).
+  if (failed) return id ? { ...failed, fields: { ...failed.fields, id: String(id) } } : failed;
   refreshAll();
   redirect("/admin/jobs?saved=1");
 }
