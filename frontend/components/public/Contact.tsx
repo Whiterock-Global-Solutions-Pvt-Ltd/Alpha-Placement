@@ -7,10 +7,11 @@ import { DESTINATION_NAMES, INDUSTRY_NAMES } from "@/data/industries";
 /* FAQ and the contact form. The form is saved to the database; the team reads it under Admin → Enquiries. */
 
 const FAQS = [
-  ["Can you guarantee my visa?", "No. Visa decisions are made only by the embassy or immigration authority. Anyone who guarantees a visa is not being honest with you. We give realistic advice and make your application as complete and accurate as possible."],
-  ["Do I need an agent to apply to the German Embassy?", "No. The German Embassy in Colombo states that visa agents are not affiliated with it and that applicants can apply directly. We offer independent consultancy support for people who want expert guidance on routes, eligibility and documentation."],
-  ["Does a shortage occupation mean I will get a job?", "No. A shortage label is not a job offer or a visa. You still need to meet the exact route, qualification, language, job and salary conditions."],
-  ["How long does the process take?", "For Germany, the embassy says long-stay visa decisions generally take around three months after your appointment. Preparation (recognition, language and job offer) can take longer, so start early."],
+  ["Which countries do you place workers in?", "We work with employers in Asia (Japan, South Korea, Singapore, Malaysia and the Maldives), the Middle East (UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain) and Europe (Germany, Ireland, the Netherlands, Poland, Romania, Croatia and Malta). The right country depends on your job, qualifications and experience."],
+  ["Can you guarantee my visa or job?", "No. Visa decisions are made only by the embassy or immigration authority, and hiring decisions by the employer. Anyone who guarantees a visa or a job is not being honest with you. We give realistic advice and make your application as complete and accurate as possible."],
+  ["Do I need an agent to apply for a work visa?", "Not always. Many embassies accept applications directly from applicants. We offer independent support for people who want expert guidance on the right route, eligibility, documents and verified employers."],
+  ["How long does the process take?", "It depends on the country and the job. Employer-sponsored visas in the Middle East and parts of Asia can move in a few weeks to a few months. European routes usually take longer because of qualification recognition, language requirements and embassy appointments, so start early."],
+  ["Do I need to register with the SLBFE?", "Yes. Sri Lankans going abroad for employment must register with the Sri Lanka Bureau of Foreign Employment before departure. We explain the steps and help you prepare the documents."],
   ["Do I need an account to apply for a job?", "Yes. Register for a free employee account to see current vacancies, apply and follow your applications. Employers register separately to post vacancies."],
 ];
 
