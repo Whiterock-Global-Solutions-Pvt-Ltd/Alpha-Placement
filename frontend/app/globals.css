@@ -433,12 +433,15 @@ p { margin: 0 0 1em; }
 .svc-cta:hover { color: var(--white); background: var(--acc); }
 .svc-cta:hover .svc-cta-ic { transform: translateX(3px); }
 
-.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+/* Each column is a subgrid over the same rows (title + 4 cards), so cards line up across columns and every column ends together. */
+.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.path-col { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 12px; }
+.path-col h3 { margin: 0 0 4px; }
 .path-col { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius); padding: 26px; }
 .path-col h3 { display: flex; align-items: center; gap: 10px; }
 .path-col .flag { width: 26px; height: 18px; }
 .path-col .link-arrow { color: #6fd3ee; }
-.path-list { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 12px; }
+.path-list { display: contents; }
 .path-list li { background: var(--white); color: var(--ink); border-radius: 12px; padding: 14px 16px; }
 .path-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .path-head strong { font-family: var(--font-head); font-size: .92rem; color: var(--navy); }
