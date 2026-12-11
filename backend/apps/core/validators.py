@@ -13,6 +13,26 @@ def validate_file_size(file):
         raise ValidationError(f"File too large. Maximum size is {MAX_DOCUMENT_MB} MB.")
 
 
+# The first bytes of each allowed document type, so a renamed file (e.g. a web page called cv.pdf) is refused.
+DOCUMENT_SIGNATURES = {
+    ".pdf": [b"%PDF-"],
+    ".docx": [b"PK\x03\x04"],  # a zip archive
+    ".doc": [b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"],  # old Word (OLE) file
+}
+
+
+def validate_document_content(file):
+    from pathlib import Path
+    signatures = DOCUMENT_SIGNATURES.get(Path(file.name).suffix.lower())
+    if signatures is None:
+        return  # the extension validator reports this
+    file.seek(0)
+    head = file.read(8)
+    file.seek(0)
+    if not any(head.startswith(sig) for sig in signatures):
+        raise ValidationError("This file does not look like a real PDF or Word document.")
+
+
 class LettersAndNumbersValidator:
     """Same rule as the frontend: a password needs letters and numbers."""
 

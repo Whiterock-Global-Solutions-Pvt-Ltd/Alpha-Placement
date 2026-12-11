@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/format";
 /* Profile fields that count towards "profile completeness", with the words shown when one is missing. */
 const PROFILE_FIELDS = {
   phone: "Phone", occupation: "Occupation", industry: "Industry", qualification: "Qualification",
-  languages: "Languages", current_country: "Current country", preferred_country: "Preferred country", about: "About you",
+  languages: "Languages", current_country: "Current country", preferred_country: "Preferred country", about: "About you", cv: "CV",
 } as const;
 
 export default async function EmployeeDashboard({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {

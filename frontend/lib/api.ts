@@ -85,6 +85,16 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   return data as T;
 }
 
+/** A file from the API, fetched with the visitor's session (for download routes): the raw response. */
+export async function apiFile(path: string): Promise<Response> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return fetch(BASE + path, {
+    headers: token ? { Authorization: `Token ${token}` } : {},
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+  });
+}
+
 /** A whole list (Django pages it; we ask for up to 1000 rows). */
 export async function apiList<T>(path: string, query: Query = {}): Promise<T[]> {
   const data = await api<{ results: T[] } | T[]>(path, { query: { page_size: 1000, ...query } });

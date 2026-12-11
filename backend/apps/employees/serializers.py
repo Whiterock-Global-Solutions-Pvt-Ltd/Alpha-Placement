@@ -2,7 +2,9 @@ from rest_framework import serializers
 
 from apps.core.choices import INDUSTRY_CHOICES
 from apps.core.serializers import AccountFieldsMixin
-from apps.core.validators import messages
+from apps.core.validators import (
+    document_extension_validator, messages, validate_document_content, validate_file_size,
+)
 
 from .models import EmployeeProfile
 
@@ -16,6 +18,9 @@ class EmployeeSerializer(AccountFieldsMixin, serializers.ModelSerializer):
     industry = serializers.ChoiceField(choices=INDUSTRY_CHOICES, allow_blank=True, required=False)
     experience_years = serializers.IntegerField(min_value=0, max_value=60, required=False)
     applications = serializers.SerializerMethodField()
+    # {name, size, uploaded_at} or null. The file itself is only sent by the CV endpoints, after a
+    # permission check, never as a public link. Upload with POST /employee/profile/cv/.
+    cv = serializers.SerializerMethodField()
 
     class Meta:
         model = EmployeeProfile
@@ -25,9 +30,13 @@ class EmployeeSerializer(AccountFieldsMixin, serializers.ModelSerializer):
             "languages", "preferred_country", "about", "cv", "passport", "applications",
         ]
         extra_kwargs = {
-            "cv": {"required": False},
             "passport": {"required": False},
         }
+
+    def get_cv(self, obj):
+        if not obj.cv:
+            return None
+        return {"name": obj.cv_name or "CV", "size": obj.cv_size, "uploaded_at": obj.cv_uploaded_at}
 
     def get_applications(self, obj):
         count = getattr(obj, "applications_count", None)
@@ -36,3 +45,10 @@ class EmployeeSerializer(AccountFieldsMixin, serializers.ModelSerializer):
     def update(self, instance, validated_data):
         self.save_account(instance, validated_data)
         return super().update(instance, validated_data)
+
+
+class CvUploadSerializer(serializers.Serializer):
+    file = serializers.FileField(
+        validators=[document_extension_validator, validate_file_size, validate_document_content],
+        error_messages={"required": "Please choose your CV file.", "empty": "This file is empty."},
+    )

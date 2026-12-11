@@ -27,6 +27,7 @@ JOB = {
     **__import__("django.conf", fromlist=["settings"]).settings.REST_FRAMEWORK,
     "DEFAULT_THROTTLE_CLASSES": [],
 })
+@override_settings(MEDIA_ROOT=__import__("tempfile").mkdtemp(prefix="alpha-test-media-"))  # keep test uploads out of media/
 class ApiTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -107,9 +108,11 @@ class ApiTests(TestCase):
         self.assertEqual(set(jobs[0]) >= {"id", "company", "applicants", "employer_id", "requirements"}, True)
 
         cv = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 test", content_type="application/pdf")
-        r = emp.patch("/api/v1/employee/profile/", {"cv": cv, "about": "Ten years on wards."}, format="multipart")
+        r = emp.patch("/api/v1/employee/profile/", {"about": "Ten years on wards."}, format="json")
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertTrue(r.data["cv"])
+        r = emp.post("/api/v1/employee/profile/cv/", {"file": cv}, format="multipart")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.data["cv"]["name"], "cv.pdf")
 
         r = emp.post("/api/v1/employee/applications/", {"job_id": self.job.id, "cover_note": "Available now"}, format="json")
         self.assertEqual(r.status_code, 201)
@@ -390,3 +393,93 @@ class JobExperienceTests(TestCase):
         # Left out: stays as it was (null), and old jobs without it still load.
         r = self.c.post("/api/v1/admin/jobs/", JOB, format="json")
         self.assertIsNone(r.json()["min_experience"])
+
+
+@override_settings(MEDIA_ROOT=__import__("tempfile").mkdtemp(prefix="alpha-test-media-"))
+class CvTests(TestCase):
+    """Employees upload one CV; only they and admins can open it, never through a public link."""
+
+    PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+
+    @classmethod
+    def setUpTestData(cls):
+        from apps.employees.models import EmployeeProfile
+        cls.admin = User.objects.create_superuser("admin@alpha.test", PASSWORD)
+        cls.emp = User.objects.create_user("cv@x.test", PASSWORD, role="employee", name="Cv Person")
+        EmployeeProfile.objects.create(user=cls.emp, occupation="Nurse")
+        cls.other = User.objects.create_user("other@x.test", PASSWORD, role="employee", name="Other")
+        EmployeeProfile.objects.create(user=cls.other, occupation="Cook")
+        cls.employer = User.objects.create_user("boss@x.test", PASSWORD, role="employer", name="Boss")
+
+    def setUp(self):
+        cache.clear()
+        self.c = APIClient()
+        self.c.force_authenticate(self.emp)
+
+    @staticmethod
+    def close(response):
+        """Close a file response like the server does, without closing the test database connection."""
+        from django.core.signals import request_finished
+        from django.db import close_old_connections
+        request_finished.disconnect(close_old_connections)
+        try:
+            response.close()
+        finally:
+            request_finished.connect(close_old_connections)
+
+    def upload(self, name="My CV.pdf", body=None):
+        return self.c.post("/api/v1/employee/profile/cv/",
+                           {"file": SimpleUploadedFile(name, body or self.PDF)}, format="multipart")
+
+    def test_upload_view_replace_remove(self):
+        r = self.upload()
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["cv"]["name"], "My CV.pdf")
+        self.assertEqual(r.json()["cv"]["size"], len(self.PDF))
+        r = self.c.get("/api/v1/employee/profile/cv/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertIn("inline", r["Content-Disposition"])
+        self.assertEqual(b"".join(r.streaming_content), self.PDF)
+        from apps.employees.models import EmployeeProfile
+        first = EmployeeProfile.objects.get(user=self.emp).cv
+        self.assertFalse(first.url.startswith("http"))  # stored privately, path not exposed by the API
+        # Replacing deletes the old file; a Word file downloads instead of opening.
+        r = self.upload("cv.docx", b"PK\x03\x04" + b"0" * 40)
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertFalse(first.storage.exists(first.name))
+        r = self.c.get("/api/v1/employee/profile/cv/")
+        self.assertIn("attachment", r["Content-Disposition"])
+        self.close(r)  # the server closes the file after sending it; Windows cannot delete an open file
+        new = EmployeeProfile.objects.get(user=self.emp).cv
+        r = self.c.delete("/api/v1/employee/profile/cv/")
+        self.assertIsNone(r.json()["cv"])
+        self.assertFalse(new.storage.exists(new.name))
+        self.assertEqual(self.c.get("/api/v1/employee/profile/cv/").status_code, 404)
+
+    def test_bad_files_refused(self):
+        for name, body in [("cv.pdf", b"<html><script>alert(1)</script>"), ("cv.exe", b"MZ" + b"0" * 20),
+                           ("cv.pdf", b"%PDF-" + b"0" * (5 * 1024 * 1024))]:
+            r = self.upload(name, body)
+            self.assertEqual(r.status_code, 400, (name, r.content))
+
+    def test_who_can_open_it(self):
+        self.upload()
+        url = f"/api/v1/admin/employees/{self.emp.id}/cv/"
+        for user in (self.other, self.employer):
+            self.c.force_authenticate(user)
+            self.assertIn(self.c.get(url).status_code, (403, 404))
+        self.c.force_authenticate(self.admin)
+        r = self.c.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(b"".join(r.streaming_content), self.PDF)
+        # The other employee's own CV endpoint shows only their own (none).
+        self.c.force_authenticate(self.other)
+        self.assertEqual(self.c.get("/api/v1/employee/profile/cv/").status_code, 404)
+
+    def test_deleting_employee_removes_file(self):
+        self.upload()
+        from apps.employees.models import EmployeeProfile
+        f = EmployeeProfile.objects.get(user=self.emp).cv
+        self.emp.delete()
+        self.assertFalse(f.storage.exists(f.name))
