@@ -33,10 +33,10 @@ export function AboutHero() {
 
         <div className="hero-collage" aria-hidden="true">
           <div className="collage-main">
-            <Image src={`${PHOTOS}/insight-1.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
+            <Image src={`${PHOTOS}/about-hero.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
           </div>
           <div className="collage-small">
-            <Image src={`${PHOTOS}/employer-person.jpg`} alt="" fill sizes="220px" />
+            <Image src={`${PHOTOS}/about-hero-small.jpg`} alt="" fill sizes="220px" />
           </div>
           <div className="collage-badge">
             <span className="flags">
@@ -73,7 +73,7 @@ export function About() {
             </p>
           </div>
           <div className="about-photo" data-reveal style={delay(0.15)}>
-            <Image src={`${PHOTOS}/employer-team.jpg`} alt="Consultant meeting a client" fill sizes="(max-width: 900px) 90vw, 560px" />
+            <Image src={`${PHOTOS}/about-consult.jpg`} alt="Consultant advising clients at a desk" fill sizes="(max-width: 900px) 90vw, 560px" />
             <span className="about-photo-tag"><Icon name="pin" />UK · Sri Lanka</span>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function About() {
             </p>
           </article>
           <div className="vm-photo" data-reveal style={delay(0.4)}>
-            <Image src={`${PHOTOS}/insight-5.jpg`} alt="Passport with travel stamps" fill sizes="(max-width: 900px) 90vw, 560px" />
+            <Image src={`${PHOTOS}/about-world.jpg`} alt="Planning a journey on a world map" fill sizes="(max-width: 900px) 90vw, 560px" />
           </div>
         </div>
       </div>
@@ -185,8 +185,8 @@ export function Values() {
 }
 
 const AUDIENCES: { icon: IconName; img: string; alt: string; title: string; text: string; href: string; cta: string }[] = [
-  { icon: "brief", img: "employer-person.jpg", alt: "Skilled worker in safety gear", title: "Professionals", text: "Guidance on skilled work routes, qualification recognition and genuine job opportunities abroad.", href: "/jobs", cta: "Browse jobs" },
-  { icon: "shield", img: "employer-team.jpg", alt: "Employer shaking hands with a candidate", title: "Employers", text: "Screened, qualified candidates from Sri Lanka and South India, recruited ethically and compliantly.", href: "/employer/register", cta: "Hire with us" },
+  { icon: "brief", img: "about-nurse.jpg", alt: "Smiling nurse in scrubs", title: "Professionals", text: "Guidance on skilled work routes, qualification recognition and genuine job opportunities abroad.", href: "/jobs", cta: "Browse jobs" },
+  { icon: "shield", img: "about-interview.jpg", alt: "Employer interviewing a candidate", title: "Employers", text: "Screened, qualified candidates from Sri Lanka and South India, recruited ethically and compliantly.", href: "/employer/register", cta: "Hire with us" },
 ];
 
 export function WhoWeHelp() {

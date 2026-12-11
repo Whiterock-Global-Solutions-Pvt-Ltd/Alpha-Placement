@@ -39,7 +39,7 @@ export function ServicesHero() {
 
         <div className="hero-collage svc-collage" aria-hidden="true">
           <div className="collage-main">
-            <Image src={`${PHOTOS}/employer-team.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
+            <Image src={`${PHOTOS}/services-main.jpg`} alt="" fill priority sizes="(max-width: 900px) 90vw, 520px" />
           </div>
           <div className="collage-small">
             <Image src={`${PHOTOS}/employer-person.jpg`} alt="" fill sizes="220px" />
