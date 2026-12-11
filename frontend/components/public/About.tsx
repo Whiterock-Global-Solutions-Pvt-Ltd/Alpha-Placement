@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon, { type IconName } from "../shared/Icon";
+import { REGIONS } from "@/data/regions";
 
 /* Sections of the About page (app/about/page.tsx).
    Elements with data-reveal fade in on scroll (see RevealOnScroll); --d staggers them. */
@@ -26,7 +27,7 @@ export function AboutHero() {
           <p className="lead hero-in" style={delay(0.35)}>
             An international visa consultancy and placement service with its main office in the United Kingdom and
             a corporate office in Sri Lanka, helping skilled workers
-            and professionals build their future in Germany, Ireland and the Netherlands.
+            and professionals build their future in the Asia, Middle East and Europe.
           </p>
         </div>
 
@@ -39,9 +40,11 @@ export function AboutHero() {
           </div>
           <div className="collage-badge">
             <span className="flags">
-              <span className="flag flag-de"></span><span className="flag flag-ie"></span><span className="flag flag-nl"></span>
+              {REGIONS.map((r) => (
+                <img key={r.id} className="flag" src={`/assets/images/flags/${r.countries[0].code}.svg`} alt="" width={22} height={22} />
+              ))}
             </span>
-            <span><strong>3 destinations</strong>Germany · Ireland · Netherlands</span>
+            <span><strong>3 regions</strong>Asia · Middle East · Europe</span>
           </div>
           <div className="collage-plane"><Icon name="plane" /></div>
         </div>
@@ -217,33 +220,36 @@ export function WhoWeHelp() {
 export function Commitment() {
   return (
     <section className="section section-dark">
-      <div className="container about-grid">
-        <div>
+      <div className="container">
+        <div className="about-grid commit-grid">
           <div data-reveal>
             <p className="eyebrow">Where We Work</p>
-            <h2>Three European destinations, one trusted team.</h2>
+            <h2>Three regions, one trusted team.</h2>
             <p>
-              We focus on the countries we know well, so our advice stays accurate and up to date. We verify current
-              immigration rules, salary thresholds and embassy checklists before every application.
+              We place Sri Lankan workers in Asia, the Middle East and Europe, focusing on countries we know well so
+              our advice stays accurate and up to date. We verify current immigration rules, salary thresholds and
+              embassy checklists before every application.
             </p>
           </div>
-          <div className="dest-mosaic" data-reveal style={delay(0.15)}>
-            <figure>
-              <Image src={`${PHOTOS}/insight-4.jpg`} alt="Canal houses in Amsterdam" fill sizes="(max-width: 900px) 45vw, 270px" />
-              <figcaption><span className="flag flag-nl"></span>Netherlands</figcaption>
-            </figure>
-            <figure>
-              <Image src={`${PHOTOS}/insight-3.jpg`} alt="A street in Dublin" fill sizes="(max-width: 900px) 45vw, 270px" />
-              <figcaption><span className="flag flag-ie"></span>Ireland</figcaption>
-            </figure>
-          </div>
-          <div className="about-dest" data-reveal style={delay(0.3)}>
-            <Link href="/#europe" className="orbit-chip"><span className="flag flag-de"></span>Germany</Link>
-            <Link href="/#europe" className="orbit-chip"><span className="flag flag-ie"></span>Ireland</Link>
-            <Link href="/#europe" className="orbit-chip"><span className="flag flag-nl"></span>Netherlands</Link>
-          </div>
+          <ul className="about-regions" role="list">
+            {REGIONS.map((r, i) => (
+              <li key={r.id} data-reveal style={delay(0.15 + i * 0.1)}>
+                <Link href={`/#${r.id}`} className="about-region">
+                  <span className="tab-flags" aria-hidden="true">
+                    {r.countries.slice(0, 3).map((c) => (
+                      <img key={c.code} src={`/assets/images/flags/${c.code}.svg`} alt="" width={22} height={15} />
+                    ))}
+                  </span>
+                  <span className="about-region-text">
+                    <strong>{r.name}</strong>
+                    {r.countries.map((c) => c.name).join(" · ")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div>
+        <div className="commit-row">
           <p className="eyebrow" data-reveal>Our Commitments</p>
           <ul className="promise-list">
             {[
