@@ -1219,3 +1219,15 @@ a.stat:hover { border-color: rgba(31, 79, 224, .35); box-shadow: var(--shadow); 
 /* Table rows that open a record when clicked anywhere (RowLink) */
 .data-table tr.row-link { cursor: pointer; transition: background .15s; }
 .data-table tr.row-link:hover td { background: var(--tint); }
+
+/* ----- Searchable country box (CountryInput): type to filter, pick, or keep your own text ----- */
+.combo { position: relative; }
+.ap-form .combo input { padding-right: 34px; }
+.combo-toggle { position: absolute; right: 6px; bottom: 0; top: 4px; width: 26px; border: 0; background: none; color: var(--muted); font-size: .9rem; cursor: pointer; }
+.combo-list { position: absolute; z-index: 30; left: 0; right: 0; min-width: 240px; top: calc(100% + 4px); max-height: 300px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: var(--white); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px rgba(15, 31, 69, .16); font-weight: 400; }
+.combo-list ul { margin: 0; padding: 0; list-style: none; }
+.combo-group { display: block; padding: 8px 14px 4px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.combo-option { padding: 7px 14px 7px 22px; cursor: pointer; color: var(--ink); font-size: .9rem; }
+.combo-option.active { background: var(--tint); }
+.combo-option.selected { font-weight: 600; color: var(--blue); }
+.combo-empty { padding: 8px 14px; color: var(--muted); font-size: .86rem; }
