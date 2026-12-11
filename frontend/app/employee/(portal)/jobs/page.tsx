@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { listMyApplications } from "@/lib/data/applications";
 import { listOpenJobs } from "@/lib/data/jobs";
 import { param } from "@/lib/format";
-import { DESTINATION_NAMES, INDUSTRY_NAMES } from "@/data/industries";
+import { INDUSTRY_NAMES } from "@/data/industries";
+import { JOB_COUNTRIES } from "@/data/job-countries";
 
 export default async function EmployeeJobs({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireUser("employee");
@@ -23,7 +24,7 @@ export default async function EmployeeJobs({ searchParams }: { searchParams: Pro
         placeholder="Job title, location or company"
         filters={[
           { name: "industry", label: "Industry", options: INDUSTRY_NAMES, value: f.industry },
-          { name: "country", label: "Country", options: DESTINATION_NAMES, value: f.country },
+          { name: "country", label: "Country", options: JOB_COUNTRIES, value: f.country },
         ]}
       />
       <p className="result-count">{jobs.length} {jobs.length === 1 ? "job" : "jobs"}</p>

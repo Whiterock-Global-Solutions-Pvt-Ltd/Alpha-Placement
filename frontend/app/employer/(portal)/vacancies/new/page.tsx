@@ -9,7 +9,7 @@ export default async function NewVacancy() {
   if (!(await getMyEmployer()).company) redirect("/employer/profile"); // company details come first
   return (
     <>
-      <PageHead title="Post a vacancy" sub="Our team reviews every vacancy and checks the permit route before candidates can see it." />
+      <PageHead compact title="Post a vacancy" sub="Our team reviews every vacancy and checks the permit route before candidates can see it." />
       <section className="panel"><VacancyForm /></section>
     </>
   );

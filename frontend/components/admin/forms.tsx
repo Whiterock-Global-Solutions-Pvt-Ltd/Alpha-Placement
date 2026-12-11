@@ -13,7 +13,7 @@ import EmployerFields from "../employer/EmployerFields";
 export function AdminJobForm({ values, employers }: { values: Values; employers: { id: number; company: string }[] }) {
   const { state, formAction, pending, v } = useForm(saveJob, values);
   return (
-    <form action={formAction} className="ap-form">
+    <form action={formAction} className="ap-form job-form">
       <Notice state={state} />
       <input type="hidden" name="id" value={v("id")} />
       <div className="form-row">

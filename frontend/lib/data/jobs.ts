@@ -4,7 +4,7 @@ import type { JobStatus } from "../constants";
 
 export type Job = {
   id: number; title: string; country: string; location: string; industry: string; route: string;
-  contract: string; salary: string; description: string; requirements: string; headcount: number;
+  contract: string; salary_currency: string; salary: string; salary_period: string; description: string; requirements: string; headcount: number;
   /** Minimum years of experience; null if not stated, 0 if none is needed. */
   min_experience: number | null;
   status: JobStatus; employer_id: number | null; created_at: string; updated_at: string; published_at: string | null;
@@ -13,7 +13,7 @@ export type Job = {
   image: string | null;
 };
 
-export type JobInput = Pick<Job, "title" | "country" | "location" | "industry" | "route" | "contract" | "salary" | "description" | "requirements" | "headcount" | "min_experience">;
+export type JobInput = Pick<Job, "title" | "country" | "location" | "industry" | "route" | "contract" | "salary_currency" | "salary" | "salary_period" | "description" | "requirements" | "headcount" | "min_experience">;
 
 type JobFilter = { status?: string; industry?: string; country?: string; q?: string; employerId?: number };
 

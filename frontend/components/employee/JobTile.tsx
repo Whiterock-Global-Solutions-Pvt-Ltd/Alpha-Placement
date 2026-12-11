@@ -3,6 +3,7 @@ import Icon, { type IconName } from "../shared/Icon";
 import { Badge } from "../shared/PortalShell";
 import type { Job } from "@/lib/data/jobs";
 import { INDUSTRIES } from "@/data/industries";
+import { salaryText } from "@/data/currencies";
 
 /* Compact job card for the employee portal. Every card has a cover of the same size, so a row of cards
    stays even: the job photo or flyer if it has one (its top part), otherwise a branded cover with the
@@ -46,7 +47,7 @@ const ROLE_ICON: [RegExp, IconName][] = [
   [/automat|mechatron|process|metal/i, "gear"],
 ];
 const INDUSTRY_ICON: Record<string, IconName> = {
-  healthcare: "medical", construction: "hardhat", manufacturing: "gear",
+  healthcare: "medical", engineering: "wrench", construction: "hardhat", industrial: "gear",
   it: "laptop", logistics: "truck", hospitality: "chef",
 };
 
@@ -72,7 +73,7 @@ export function JobMeta({ job, full }: { job: Job; full?: boolean }) {
       <li><Icon name="pin" />{job.location || job.country}</li>
       {job.min_experience != null && <li><Icon name="brief" />{experienceText(job.min_experience)}</li>}
       {job.route && <li><Icon name="visa" />{job.route}</li>}
-      {job.salary && <li><Icon name="money" />{job.salary}</li>}
+      {job.salary && <li><Icon name="money" />{salaryText(job)}</li>}
       <li><Icon name="clock" />{job.contract}</li>
       {full && <li><Icon name="users" />{job.headcount} {job.headcount === 1 ? "position" : "positions"}</li>}
     </ul>

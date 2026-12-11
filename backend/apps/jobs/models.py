@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES
+from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES, SALARY_PERIOD_CHOICES
 from apps.core.models import TimeStampedModel
 from apps.core.storage import public_storage
 from apps.core.uploads import job_image_path
@@ -27,7 +27,11 @@ class Job(TimeStampedModel):
     industry = models.CharField(max_length=60, choices=INDUSTRY_CHOICES)
     route = models.CharField(max_length=120, blank=True, help_text="Visa route, e.g. Skilled Worker Visa, EU Blue Card")
     contract = models.CharField(max_length=20, choices=CONTRACT_CHOICES, blank=True)
-    salary = models.CharField(max_length=120, blank=True, help_text="Display text, e.g. €42,000 – €58,000 per year")
+    # ISO 4217 code chosen in the job form, e.g. EUR. Blank on jobs saved before it existed (their salary text has the symbol).
+    salary_currency = models.CharField(max_length=3, blank=True)
+    salary = models.CharField(max_length=120, blank=True, help_text="Amount text, e.g. 42,000 – 58,000")
+    # Blank on jobs saved before it existed (their salary text says the period).
+    salary_period = models.CharField(max_length=12, choices=SALARY_PERIOD_CHOICES, blank=True)
     description = models.TextField(max_length=5000)
     requirements = models.TextField(max_length=3000, blank=True, help_text="One requirement per line")
     headcount = models.PositiveIntegerField(default=1)

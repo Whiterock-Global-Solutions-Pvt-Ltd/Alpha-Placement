@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES, Role
+from apps.core.choices import CONTRACT_CHOICES, INDUSTRY_CHOICES, SALARY_PERIOD_CHOICES, Role
 from apps.core.validators import image_extension_validator, messages, validate_file_size
 
 from .models import Job
@@ -18,6 +18,8 @@ class JobSerializer(serializers.ModelSerializer):
     contract = serializers.ChoiceField(choices=CONTRACT_CHOICES, allow_blank=True, required=False)
     headcount = serializers.IntegerField(min_value=1, max_value=1000, required=False)
     min_experience = serializers.IntegerField(min_value=0, max_value=40, allow_null=True, required=False)
+    salary_currency = serializers.RegexField(r"^[A-Z]{3}$", allow_blank=True, required=False, error_messages={"invalid": "Please choose a currency."})
+    salary_period = serializers.ChoiceField(choices=SALARY_PERIOD_CHOICES, allow_blank=True, required=False)
     employer_id = serializers.PrimaryKeyRelatedField(
         source="employer", queryset=User.objects.filter(role=Role.EMPLOYER), allow_null=True, required=False,
     )
@@ -29,7 +31,7 @@ class JobSerializer(serializers.ModelSerializer):
     class Meta:
         model = Job
         fields = [
-            "id", "title", "country", "location", "industry", "route", "contract", "salary",
+            "id", "title", "country", "location", "industry", "route", "contract", "salary_currency", "salary", "salary_period",
             "description", "requirements", "headcount", "min_experience", "image", "status", "employer_id", "company",
             "applicants", "published_at", "created_at", "updated_at",
         ]
