@@ -2,9 +2,9 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon, { type IconName } from "../shared/Icon";
-import DestinationLink from "./DestinationLink";
 import ServiceSlider from "./ServiceSlider";
 import { INDUSTRIES } from "@/data/industries";
+import { REGIONS, type RegionId } from "@/data/regions";
 
 /* Sections of the Services page (app/services/page.tsx).
    Elements with data-reveal fade in on scroll (see RevealOnScroll); --d staggers them.
@@ -73,7 +73,7 @@ const AREAS: Area[] = [
       "Qualification and experience review",
       "Recognition check (Anerkennung, ZAB, NMBI, CORU and others)",
       "Choice of route: skilled worker visa, Blue Card or employment permit",
-      "German, Dutch or English language plan",
+      "English language plan",
       "Matching with verified employers and vacancies",
       "Interview preparation and contract review support",
       "Visa documentation and pre-departure support",
@@ -96,7 +96,7 @@ const AREAS: Area[] = [
       "Introductions to recognised sponsor employers",
       "Opportunity Card (Germany) job-search planning",
     ],
-    href: "/destinations",
+    href: "/#destinations",
     cta: "Compare destinations",
   },
   {
@@ -166,36 +166,34 @@ export function ServiceAreas() {
 }
 
 type Route = { name: string; figure: string; text: string };
-const PATHWAYS: { id: "germany" | "ireland" | "netherlands"; name: string; flag: string; routes: Route[] }[] = [
+/* Main routes per region (data/regions.ts gives the name and flags). General guidance: rules change,
+   so the current position is checked on the official source before every application. */
+const PATHWAYS: { id: RegionId; routes: Route[] }[] = [
   {
-    id: "germany",
-    name: "Germany",
-    flag: "flag-de",
+    id: "asia",
     routes: [
-      { name: "EU Blue Card (§18g)", figure: "€50,700", text: "Standard salary; €45,934.20 for shortage occupations and recent graduates." },
-      { name: "Skilled Worker (§18a / §18b)", figure: "Job offer", text: "Recognised degree or vocational qualification plus a specific qualified job." },
-      { name: "Opportunity Card (§20a)", figure: "€1,091 / month", text: "Job-search visa for up to 12 months; at least 6 points; part-time work up to 20 hrs/week." },
-      { name: "Recognition Partnership (§16d)", figure: "German A2", text: "Work while completing recognition, with employer support and a job offer." },
+      { name: "Japan: Specified Skilled Worker", figure: "Skills + Japanese test", text: "Caregiving, food service, construction, manufacturing and more. Needs a sector skills test and a Japanese test (JFT-Basic or JLPT N4)." },
+      { name: "South Korea: Employment Permit System", figure: "EPS-TOPIK", text: "E-9 jobs in manufacturing, agriculture, fisheries and construction, run with the Sri Lanka Bureau of Foreign Employment." },
+      { name: "Singapore: Work Permit / S Pass", figure: "Employer applies", text: "Work Permit for construction, manufacturing and services; S Pass for mid-skilled staff on a qualifying salary." },
+      { name: "Malaysia & Maldives", figure: "Employer sponsored", text: "Work passes tied to a named employer and job, in manufacturing, plantations, tourism and healthcare." },
     ],
   },
   {
-    id: "ireland",
-    name: "Ireland",
-    flag: "flag-ie",
+    id: "middle-east",
     routes: [
-      { name: "Critical Skills Permit", figure: "€40,904", text: "Strategically important skills, two-year job offer, no labour market test. Stamp 4 after 21 months." },
-      { name: "General Employment Permit", figure: "€36,605", text: "Other eligible roles, usually after a 28-day Labour Market Needs Test. Stamp 4 after 57 months." },
-      { name: "Long-stay D visa", figure: "After permit", text: "Applied for through AVATS once the permit is approved; New Delhi visa office covers Sri Lanka." },
+      { name: "Employer-sponsored work visa", figure: "Job offer first", text: "The employer sponsors your work visa and residence permit in the UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain." },
+      { name: "SLBFE registration", figure: "Before departure", text: "Every overseas job is registered with the Sri Lanka Bureau of Foreign Employment, which includes insurance cover." },
+      { name: "Medical & attested documents", figure: "Pre-departure", text: "An approved medical check (GAMCA) and attested qualification certificates are needed for most work visas." },
+      { name: "Residence ID on arrival", figure: "After arrival", text: "The employer completes your local medical, fingerprints and residence ID, such as the Emirates ID, Iqama or QID." },
     ],
   },
   {
-    id: "netherlands",
-    name: "Netherlands",
-    flag: "flag-nl",
+    id: "europe",
     routes: [
-      { name: "Highly Skilled Migrant", figure: "€5,942 / month", text: "Age 30+ (€4,357 under 30), excluding holiday allowance. Employer must be an IND-recognised sponsor." },
-      { name: "EU Blue Card", figure: "Degree + salary", text: "Highly qualified work; the employer does not need to be a recognised sponsor." },
-      { name: "GVVA single permit", figure: "Labour test", text: "Regular jobs over 3 months where the employer shows no EU/EEA candidate was found." },
+      { name: "EU Blue Card", figure: "Degree + salary", text: "Highly qualified jobs that meet a national salary threshold, in most EU countries, with a path to settlement." },
+      { name: "National skilled worker permits", figure: "Job offer", text: "Germany's Skilled Worker visa, Ireland's Employment Permits, the Netherlands' Highly Skilled Migrant route and similar." },
+      { name: "Employer-led work permits", figure: "Employer applies", text: "In Poland, Romania, Croatia and Malta the employer obtains the work permit, then you apply for a national visa." },
+      { name: "Recognition & language", figure: "Plan early", text: "Regulated jobs such as nursing and electrical work need qualifications recognised, and some need the local language." },
     ],
   },
 ];
@@ -208,28 +206,37 @@ export function Pathways() {
           <p className="eyebrow">Visa &amp; Permit Routes</p>
           <h2>The legal routes we guide you through</h2>
           <p className="section-sub">
-            Key 2026 figures from our December 2026 research. Thresholds change every year, so we check the current
-            figure on the official source before every application.
+            The main work routes in Asia, the Middle East and Europe. Rules change every year, so we check the current
+            position on the official source before every application.
           </p>
         </div>
         <div className="path-grid">
-          {PATHWAYS.map((c, i) => (
-            <div className="path-col" key={c.id} data-reveal style={delay(i * 0.12)}>
-              <h3><span className={`flag ${c.flag}`}></span>{c.name}</h3>
-              <ul className="path-list">
-                {c.routes.map((r) => (
-                  <li key={r.name}>
-                    <div className="path-head">
-                      <strong>{r.name}</strong>
-                      <span className="path-fig">{r.figure}</span>
-                    </div>
-                    <p>{r.text}</p>
-                  </li>
-                ))}
-              </ul>
-              <DestinationLink to={c.id} className="link-arrow">Full {c.name} guide</DestinationLink>
-            </div>
-          ))}
+          {PATHWAYS.map((p, i) => {
+            const region = REGIONS.find((r) => r.id === p.id)!;
+            return (
+              <div className="path-col" key={p.id} data-reveal style={delay(i * 0.12)}>
+                <h3>
+                  <span className="tab-flags" aria-hidden="true">
+                    {region.countries.slice(0, 3).map((c) => (
+                      <img key={c.code} src={`/assets/images/flags/${c.code}.svg`} alt="" width={22} height={15} />
+                    ))}
+                  </span>
+                  {region.name}
+                </h3>
+                <ul className="path-list" role="list">
+                  {p.routes.map((r) => (
+                    <li key={r.name}>
+                      <div className="path-head">
+                        <strong>{r.name}</strong>
+                        <span className="path-fig">{r.figure}</span>
+                      </div>
+                      <p>{r.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -318,7 +325,7 @@ export function HowWeWork() {
 
 const BRING = [
   "Valid passport",
-  "G.C.E. O/L and A/L certificates",
+  "Educational certificates",
   "Degree or diploma certificates and transcripts",
   "Experience and employer letters",
   "Language certificate (IELTS, Goethe, telc), if you have one",

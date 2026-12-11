@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { preload } from "react-dom";
-import { COUNTRIES, COUNTRY_SLUGS } from "@/data/countries";
+import { REGIONS } from "@/data/regions";
 import { ALPHA_PATH, LOOP_PATH } from "./alphaPaths";
 
 /* Hero, with a sliding strip of country key figures at the bottom (also shown in each Destinations tab). About and values are on the About page (components/About.tsx). */
@@ -71,29 +70,26 @@ export function Hero() {
   );
 }
 
-/* Country ticker: flag and name of each destination, linking to its guide (data/countries.ts).
-   One set is 4 rounds of the countries, wide enough to fill the screen. The set is drawn twice so the strip
-   loops without a gap; only the very first round is read by screen readers and reachable by keyboard. */
-const ROUNDS = 4;
-
+/* Country ticker: each region (data/regions.ts) as a label followed by its countries.
+   The list is drawn twice so the strip loops without a gap; only the first copy is read by screen readers. */
 function CountryTicker() {
   return (
-    <div className="hero-ticker" aria-label="Our destinations">
+    <div className="hero-ticker" aria-label="Countries we recruit for in Asia, the Middle East and Europe">
       <div className="ticker-track">
-        {Array.from({ length: ROUNDS * 2 }, (_, round) =>
-          COUNTRY_SLUGS.map((slug) => (
-            <Link
-              key={`${round}-${slug}`}
-              href={`/destinations/${slug}`}
-              className="ticker-card"
-              aria-hidden={round > 0 || undefined}
-              tabIndex={round > 0 ? -1 : undefined}
-            >
-              <span className={`flag ${COUNTRIES[slug].flag}`}></span>
-              {COUNTRIES[slug].name}
-            </Link>
-          )),
-        )}
+        {[0, 1].map((copy) => {
+          const hidden = copy > 0 || undefined;
+          return REGIONS.map((region) => [
+            <span key={`${copy}-${region.name}`} className="ticker-region" aria-hidden={hidden}>
+              {region.name}
+            </span>,
+            ...region.countries.map((country) => (
+              <span key={`${copy}-${country.code}`} className="ticker-card" aria-hidden={hidden}>
+                <img className="flag" src={`/assets/images/flags/${country.code}.svg`} alt="" width={36} height={24} />
+                {country.name}
+              </span>
+            )),
+          ]);
+        })}
       </div>
     </div>
   );

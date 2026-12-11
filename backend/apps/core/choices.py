@@ -14,8 +14,6 @@ INDUSTRIES = [
 
 INDUSTRY_CHOICES = [(name, name) for name in INDUSTRIES]
 
-DESTINATIONS = ["Germany", "Ireland", "Netherlands"]
-
 CONTRACT_CHOICES = [(c, c) for c in ["Permanent", "Fixed term", "Seasonal"]]
 SALARY_PERIODS = ["per year", "per month", "per week", "per hour"]
 SALARY_PERIOD_CHOICES = [(p, p) for p in SALARY_PERIODS]

@@ -28,7 +28,7 @@ DEFAULT_PASSWORD = "Demo-pass-123"
 
 EMPLOYEES = [
     {"email": "kamal@demo.test", "name": "Kamal Perera", "phone": "+94 77 100 2001", "profile": {
-        "current_country": "Sri Lanka", "occupation": "Electrician", "industry": "Engineering & Construction",
+        "current_country": "Sri Lanka", "occupation": "Electrician", "industry": "Construction",
         "experience_years": 6, "qualification": "NVQ Level 4 Electrical", "languages": "English, Sinhala, German A2",
         "preferred_country": "Germany", "about": "Industrial and domestic electrician, 6 years in Colombo and Dubai."}},
     {"email": "nimali@demo.test", "name": "Nimali Fernando", "phone": "+94 77 100 2002", "profile": {
@@ -36,18 +36,18 @@ EMPLOYEES = [
         "experience_years": 4, "qualification": "BSc Nursing", "languages": "English, Sinhala, German B1",
         "preferred_country": "Germany", "about": "ICU nurse at a private hospital in Kandy."}},
     {"email": "ruwan@demo.test", "name": "Ruwan Silva", "phone": "+94 77 100 2003", "profile": {
-        "current_country": "Qatar", "occupation": "Heavy vehicle driver", "industry": "Transport & Logistics",
+        "current_country": "Qatar", "occupation": "Heavy vehicle driver", "industry": "Logistics & Transport",
         "experience_years": 8, "qualification": "Heavy vehicle licence (GCC)", "languages": "English, Sinhala",
         "preferred_country": "Netherlands", "about": "Long-haul truck driver, accident-free for 8 years."}},
 ]
 
 EMPLOYERS = [
     {"email": "hr@rheinbau.demo.test", "name": "Anna Becker", "phone": "+49 221 555 0100", "profile": {
-        "company": "Rhein Bau GmbH", "country": "Germany", "industry": "Engineering & Construction",
+        "company": "Rhein Bau GmbH", "country": "Germany", "industry": "Construction",
         "website": "https://rheinbau.example", "company_size": "251–1,000", "verified": True,
         "about": "Building and civil engineering contractor in North Rhine-Westphalia."}},
     {"email": "jobs@liffeytech.demo.test", "name": "Sean Murphy", "phone": "+353 1 555 0200", "profile": {
-        "company": "Liffey Tech Ltd", "country": "Ireland", "industry": "IT & Software",
+        "company": "Liffey Tech Ltd", "country": "Ireland", "industry": "IT & Technology",
         "website": "https://liffeytech.example", "company_size": "51–250", "verified": False,
         "about": "Software house building payment systems for European banks."}},
 ]
@@ -61,19 +61,19 @@ STARTER_EXPERIENCE = {
 VACANCIES = [
     ("hr@rheinbau.demo.test", Job.Status.PUBLISHED, {
         "title": "Civil Site Engineer", "country": "Germany", "location": "Cologne, Germany",
-        "industry": "Engineering & Construction", "route": "EU Blue Card", "contract": "Permanent",
+        "industry": "Construction", "route": "EU Blue Card", "contract": "Permanent",
         "salary_currency": "EUR", "salary": "52,000 – 64,000", "salary_period": "per year", "headcount": 2, "min_experience": 5,
         "description": "Lead site works on residential and road projects around Cologne, working with our planning team.",
         "requirements": "Degree in civil engineering\n5 years of site experience\nGerman B1 or willing to learn"}),
     ("hr@rheinbau.demo.test", Job.Status.PENDING, {
         "title": "Welder (MIG/MAG)", "country": "Germany", "location": "Düsseldorf, Germany",
-        "industry": "Engineering & Construction", "route": "Skilled Worker Visa", "contract": "Permanent",
+        "industry": "Engineering & Skilled Trades", "route": "Skilled Worker Visa", "contract": "Permanent",
         "salary_currency": "EUR", "salary": "38,000", "salary_period": "per year", "headcount": 4, "min_experience": 3,
         "description": "Steel structure welding in our workshop and on site. Overtime paid, accommodation help for the first months.",
         "requirements": "Welding certificate (ISO 9606)\n3 years of experience"}),
     ("jobs@liffeytech.demo.test", Job.Status.PENDING, {
         "title": "Junior QA Tester", "country": "Ireland", "location": "Dublin, Ireland",
-        "industry": "IT & Software", "route": "General Employment Permit", "contract": "Fixed term",
+        "industry": "IT & Technology", "route": "General Employment Permit", "contract": "Fixed term",
         "salary_currency": "EUR", "salary": "34,000", "salary_period": "per year", "headcount": 1, "min_experience": 0,
         "description": "Test our web and mobile banking apps with the QA team. Training given; a good start in software.",
         "requirements": "Degree or diploma in IT\nGood written English"}),
