@@ -182,7 +182,7 @@ class ApiTests(TestCase):
 
         # Jobs: publish the vacancy, create one, filter by employer
         self.assertEqual(adm.patch(f"/api/v1/admin/jobs/{vacancy['id']}/", {"status": "published"}, format="json").data["status"], "published")
-        r = adm.post("/api/v1/admin/jobs/", {**JOB, "title": "Chef", "industry": "Hospitality & Agri-food", "status": "published", "employer_id": boss_id}, format="json")
+        r = adm.post("/api/v1/admin/jobs/", {**JOB, "title": "Chef", "industry": "Hospitality", "status": "published", "employer_id": boss_id}, format="json")
         self.assertEqual((r.status_code, r.data["company"]), (201, "Acme GmbH"))
         self.assertEqual(len(adm.get(f"/api/v1/admin/jobs/?employer={boss_id}").data["results"]), 2)
 

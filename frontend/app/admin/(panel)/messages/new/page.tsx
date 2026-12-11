@@ -6,6 +6,7 @@ import { listEmployees } from "@/lib/data/employees";
 import { listEmployers } from "@/lib/data/employers";
 import { getJob, listJobs } from "@/lib/data/jobs";
 import { param, params } from "@/lib/format";
+import { salaryText } from "@/data/currencies";
 
 /* New message. ?to=12 (or ?to=12,15) picks the recipients; ?job=3 writes about that job. */
 export default async function NewAdminMessage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -43,7 +44,7 @@ export default async function NewAdminMessage({ searchParams }: { searchParams: 
         "We have a vacancy that may suit you:",
         "",
         `${job.title} – ${job.location || job.country}`,
-        job.salary ? `Salary: ${job.salary}` : null,
+        job.salary ? `Salary: ${salaryText(job)}` : null,
         job.contract ? `Contract: ${job.contract}` : null,
         job.route ? `Visa route: ${job.route}` : null,
         "",

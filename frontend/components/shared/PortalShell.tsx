@@ -36,10 +36,14 @@ export default function PortalShell({ user, nav, children }: { user: SessionUser
 }
 
 /** Title row at the top of each portal page, with optional buttons on the right. */
-export function PageHead({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
+/** compact: back link, title and sub on one line, for long forms that should fit on one screen. */
+export function PageHead({ title, sub, children, compact, back }: {
+  title: string; sub?: React.ReactNode; children?: React.ReactNode; compact?: boolean; back?: { href: string; label: string };
+}) {
   return (
-    <div className="page-head">
+    <div className={compact ? "page-head page-head-compact" : "page-head"}>
       <div>
+        {back && <Link href={back.href} className="page-head-back">← {back.label}</Link>}
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
       </div>

@@ -25,7 +25,7 @@ export function JobsHero({ total }: { total: number }) {
             Skilled jobs abroad, <span className="grad">by industry.</span>
           </h1>
           <p className="lead hero-in" style={delay(0.35)}>
-            We recruit for qualified roles in six industries. Register for free to see every current vacancy, apply in
+            We recruit for qualified roles in seven industries. Register for free to see every current vacancy, apply in
             one step and follow your application.
           </p>
           <div className="hero-actions hero-in" style={delay(0.5)}>

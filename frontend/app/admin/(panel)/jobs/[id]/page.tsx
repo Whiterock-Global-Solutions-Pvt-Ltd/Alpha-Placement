@@ -19,8 +19,7 @@ export default async function EditJob({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <p className="back-link"><Link href="/admin/jobs">← All jobs</Link></p>
-      <PageHead title={job.title} sub={<>Created {formatDate(job.created_at)} · <Badge status={job.status} /> {job.company && <>· posted by <Link href={`/admin/employers/${job.employer_id}`}>{job.company}</Link></>}</>}>
+      <PageHead compact back={{ href: "/admin/jobs", label: "All jobs" }} title={job.title} sub={<>Created {formatDate(job.created_at)} · <Badge status={job.status} /> {job.company && <>· posted by <Link href={`/admin/employers/${job.employer_id}`}>{job.company}</Link></>}</>}>
         <Link href={`/admin/messages/new?job=${job.id}`} className="btn btn-ghost btn-sm">Send this job to people</Link>
         <form action={removeJob}>
           <input type="hidden" name="id" value={job.id} />

@@ -2,6 +2,13 @@ import "server-only";
 import { COMPANY_SIZES, CONTRACTS } from "./constants";
 import { int, oneOf, text } from "./form";
 import { INDUSTRY_NAMES } from "@/data/industries";
+import { CURRENCY_CODES, SALARY_PERIODS } from "@/data/currencies";
+
+/** The field's value if it is one of the options, otherwise "" (not chosen). */
+function oneOfOrBlank(fd: FormData, name: string, options: readonly string[]) {
+  const v = String(fd.get(name) ?? "").trim();
+  return options.includes(v) ? v : "";
+}
 import type { EmployeeInput } from "./data/employees";
 import type { EmployerInput } from "./data/employers";
 import type { JobInput } from "./data/jobs";
@@ -57,7 +64,9 @@ export function readJob(fd: FormData): Result<JobInput> {
     industry: oneOf(fd, "industry", INDUSTRY_NAMES),
     route: text(fd, "route", 120),
     contract: oneOf(fd, "contract", CONTRACTS),
+    salary_currency: oneOfOrBlank(fd, "salary_currency", CURRENCY_CODES),
     salary: text(fd, "salary", 120),
+    salary_period: oneOfOrBlank(fd, "salary_period", SALARY_PERIODS),
     description: text(fd, "description", 5000),
     requirements: text(fd, "requirements", 3000),
     headcount: int(fd, "headcount", 1, 1000, 1),
@@ -65,6 +74,8 @@ export function readJob(fd: FormData): Result<JobInput> {
   };
   if (j.title.length < 2) return "Please enter a job title.";
   if (!j.country) return "Please enter the country.";
+  if (j.salary && !j.salary_currency) return "Please choose the salary currency.";
+  if (j.salary && !j.salary_period) return "Please choose how often the salary is paid (per year, month, week or hour).";
   if (j.description.length < 20) return "Please add a description of at least 20 characters.";
   return j;
 }

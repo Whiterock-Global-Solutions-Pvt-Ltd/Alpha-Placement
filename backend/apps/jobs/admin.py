@@ -18,7 +18,7 @@ class JobAdmin(admin.ModelAdmin):
     actions = ["publish", "close", "reject"]
     fieldsets = (
         ("Job", {"fields": ("title", "industry", "description", "requirements", "headcount")}),
-        ("Location & visa", {"fields": ("country", "location", "route", "contract", "salary")}),
+        ("Location & visa", {"fields": ("country", "location", "route", "contract", "salary_currency", "salary", "salary_period")}),
         ("Publishing", {"fields": ("status", "published_at", "employer")}),
         ("Audit", {"fields": ("created_by", "created_at", "updated_at")}),
     )

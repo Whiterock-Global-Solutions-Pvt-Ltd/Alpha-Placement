@@ -10,34 +10,39 @@ export type Industry = { slug: string; name: string; icon: IconName; summary: st
 
 export const INDUSTRIES: Industry[] = [
   {
+    slug: "engineering", name: "Engineering & Skilled Trades", icon: "shield",
+    summary: "Qualified engineers and skilled tradespeople for technical and building-services roles.",
+    roles: ["Civil, mechanical & electrical engineers", "Electricians", "Plumbers & HVAC", "Welders & fitters"],
+  },
+  {
+    slug: "construction", name: "Construction", icon: "home",
+    summary: "Site, structural and finishing roles on residential, commercial and infrastructure projects.",
+    roles: ["Site supervisors", "Carpenters & joiners", "Bricklayers & masons", "Scaffolders", "Quantity surveyors"],
+  },
+  {
+    slug: "hospitality", name: "Hospitality", icon: "book",
+    summary: "Experienced chefs, kitchen and hotel staff for hospitality employers.",
+    roles: ["Chefs & cooks", "Kitchen staff", "Hotel & front-of-house staff"],
+  },
+  {
     slug: "healthcare", name: "Healthcare", icon: "heart",
     summary: "Hospitals, clinics and care providers recruiting qualified clinical staff.",
     roles: ["Registered nurses", "Doctors", "Pharmacists", "Physiotherapists", "Care workers"],
   },
   {
-    slug: "engineering", name: "Engineering & Construction", icon: "shield",
-    summary: "Design, site and building-services roles for qualified engineers and trades.",
-    roles: ["Civil, mechanical & electrical engineers", "Electricians", "Plumbers & HVAC", "Welders", "Quantity surveyors"],
+    slug: "industrial", name: "Automotive & Manufacturing", icon: "filter",
+    summary: "Vehicle, production and maintenance roles in automotive and manufacturing industry.",
+    roles: ["Automotive mechanics", "Mechatronics", "Production & process workers", "Maintenance technicians", "Metalworkers"],
   },
   {
-    slug: "industrial", name: "Industrial & Technical", icon: "filter",
-    summary: "Manufacturing, automation and maintenance roles in high-tech industry.",
-    roles: ["Mechatronics", "Automation", "Maintenance technicians", "Metalworkers", "Process engineers"],
+    slug: "logistics", name: "Logistics & Transport", icon: "plane",
+    summary: "Professional drivers, mechanics and logistics operations staff.",
+    roles: ["HGV & bus drivers", "HGV mechanics", "Warehouse & logistics operations"],
   },
   {
-    slug: "it", name: "IT & Software", icon: "search",
+    slug: "it", name: "IT & Technology", icon: "search",
     summary: "Development, infrastructure and data roles on critical skills lists.",
     roles: ["Software developers", "Cybersecurity", "Cloud & infrastructure", "Data engineers", "IT project managers"],
-  },
-  {
-    slug: "logistics", name: "Transport & Logistics", icon: "plane",
-    summary: "Professional drivers, mechanics and logistics operations staff.",
-    roles: ["HGV & bus drivers", "HGV mechanics", "Logistics operations"],
-  },
-  {
-    slug: "hospitality", name: "Hospitality & Agri-food", icon: "book",
-    summary: "Experienced chefs and skilled food-production and agricultural workers.",
-    roles: ["Chefs & cooks", "Meat & food processing", "Dairy & horticulture"],
   },
 ];
 

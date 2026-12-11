@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PageHead } from "@/components/shared/PortalShell";
 import { AdminJobForm } from "@/components/admin/forms";
 import { requireUser } from "@/lib/auth";
@@ -9,8 +8,7 @@ export default async function NewJob() {
   const employers = (await listEmployers()).map((e) => ({ id: e.id, company: e.company }));
   return (
     <>
-      <p className="back-link"><Link href="/admin/jobs">← All jobs</Link></p>
-      <PageHead title="Add a job" sub="Published jobs appear in the employee portal and in the industry counts on the public Jobs page." />
+      <PageHead compact back={{ href: "/admin/jobs", label: "All jobs" }} title="Add a job" sub="Published jobs show in the employee portal and in the public Jobs page counts." />
       <section className="panel"><AdminJobForm values={{ status: "published" }} employers={employers} /></section>
     </>
   );

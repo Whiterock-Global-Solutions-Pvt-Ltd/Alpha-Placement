@@ -1239,6 +1239,7 @@ a.stat:hover { border-color: rgba(31, 79, 224, .35); box-shadow: var(--shadow); 
 .job-cover-place span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .job-cover-healthcare { --c1: #0b5a6e; --c2: #0fa3c8; }
 .job-cover-engineering { --c1: #0f1f45; --c2: #3a5bd9; }
+.job-cover-construction { --c1: #3b2a14; --c2: #d98a1f; }
 .job-cover-industrial { --c1: #1238b0; --c2: #0fa3c8; }
 .job-cover-it { --c1: #2a1d6e; --c2: #1f4fe0; }
 .job-cover-logistics { --c1: #0f1f45; --c2: #0f7fa8; }
@@ -1285,3 +1286,22 @@ a.stat:hover { border-color: rgba(31, 79, 224, .35); box-shadow: var(--shadow); 
 .cv-pick-text strong { font-weight: 600; color: var(--navy); font-size: .92rem; word-break: break-all; }
 .cv-pick-text small { color: var(--muted); font-weight: 400; }
 @media (max-width: 600px) { .cv-file { flex-wrap: wrap; } .cv-file-actions { width: 100%; } }
+
+/* ----- Job form (admin add/edit job, employer "Post a vacancy"): compact, fits on one screen ----- */
+.job-form label { margin-bottom: 12px; font-size: .84rem; }
+.ap-form.job-form input:not([type="checkbox"]):not([type="hidden"]), .ap-form.job-form select, .ap-form.job-form textarea { margin-top: 4px; padding: 8px 12px; border-radius: 8px; }
+.job-form .form-row { gap: 0 14px; }
+.job-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; }
+.job-grid .span-2 { grid-column: span 2; }
+.job-form .image-picker { padding: 8px 14px 0; margin-bottom: 14px; }
+.job-form .image-picker-body { grid-template-columns: 150px 1fr; gap: 14px; }
+.job-form .image-picker .muted { margin: 0 0 10px; font-size: .82rem; }
+@media (max-width: 1100px) { .job-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .job-grid { grid-template-columns: 1fr; } .job-grid .span-2 { grid-column: auto; } .job-form .image-picker-body { grid-template-columns: 1fr; } }
+/* Compact page heading (job form pages): back link, title and sub stacked, with less space than a normal page. */
+.portal-main:has(.page-head-compact) { padding-top: 16px; }
+.page-head-compact { margin-bottom: 14px; align-items: center; gap: 12px; }
+.page-head-compact h1 { font-size: 1.5rem; margin: 2px 0 2px; }
+.page-head-compact p { font-size: .9rem; max-width: none; }
+.page-head-back { display: inline-block; font-size: .86rem; color: var(--muted); }
+.page-head-compact + .panel { padding: 18px 22px; }

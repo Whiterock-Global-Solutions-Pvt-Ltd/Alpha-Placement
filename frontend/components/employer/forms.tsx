@@ -39,7 +39,7 @@ export function EmployerProfileForm({ values }: { values: Values }) {
 export function VacancyForm() {
   const { state, formAction, pending, v } = useForm(submitVacancy);
   return (
-    <form action={formAction} className="ap-form">
+    <form action={formAction} className="ap-form job-form">
       <Notice state={state} />
       <JobFields v={v} />
       <Submit pending={pending}>Submit vacancy for review</Submit>
